@@ -57,11 +57,11 @@ test("spread keeps nodes apart and in order", () => {
 	assert.ok(xs[1] - xs[0] >= 50 && xs[2] - xs[1] >= 50);
 });
 
-test("the presentation adds no card copy: every node label comes from the lab's data", () => {
-	const labels = new Set([...lab.concepts.map(c => (c.presentationLabel || c.label).replace(/<[^>]+>/g, "").trim()),
-		lab.eddie.brainTitle.trim(), lab.eddie.packagesTitle.trim(), lab.process.label.trim()]);
-	for (const node of present.nodes) assert.ok(labels.has(node.label), node.label);
+test("the presentation adds no copy: it names card categories and loops only", () => {
+	assert.deepEqual(Object.keys(present).sort(), ["categories", "categoryOf", "levels", "loops"]);
 	// Colour means category, and every category is named in words for the key.
 	for (const c of present.categories) assert.match(c.variant, /^viz-\d+$/);
 	assert.ok(present.categories.every(c => c.label.length > 0));
+	// The levels are the lab's own words.
+	assert.deepEqual(present.levels.map(l => l.title), lab.rungs.map(r => r.title));
 });

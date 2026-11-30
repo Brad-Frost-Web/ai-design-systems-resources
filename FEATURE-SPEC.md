@@ -10,6 +10,18 @@ amendments:
   - date: 2026-11-30
     author: Brad Frost
     summary: |
+      Asked in the project thread: "The dots shouldn't be dots. All of these
+      things have descriptions that I want to be able to show/hide on click.
+      ... AI dev/concepts, the eddie layer, and bfw-process layers should each
+      have their own section." Present mode drops the circle nodes and shows
+      the lab's own sections around the stage instead: AI dev concepts above
+      the pipeline, the Eddie layer and bfw-process below it, with every word
+      kept. Each item's name shows or hides its description (D toggles all);
+      leaders run from the items a step uses to that step. Also drops the
+      level title block so the stage fits one screen ("this is dead weight").
+  - date: 2026-11-30
+    author: Brad Frost
+    summary: |
       Asked in the project thread: "Give this a shot at rebuilding using the
       new eddie-diagram language. DO NOT change or remove any of the content
       of the cards; merely change the presentation and UI around it. I'd like

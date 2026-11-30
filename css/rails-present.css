@@ -13,7 +13,6 @@
 /* ---------- The stage ---------- */
 html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidden; }
 .ed-r-rails-lab[data-presenting]::before { content: ""; position: fixed; inset: 0; z-index: 20; background: var(--ed-theme-color-background-default); }
-.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__band,
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__canvas > ed-heading,
 .ed-r-rails-lab[data-presenting] .ed-r-rails-present__open,
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__spectrum-labels { display: none !important; }
@@ -23,9 +22,54 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__canvas {
 	position: fixed; z-index: 21; inset-block-start: var(--ed-r-rails-present-top, 0); inset-block-end: 0; inset-inline: 0;
-	display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--ed-theme-spacing-inline);
-	padding: var(--ed-theme-spacing-flow) var(--ed-theme-spacing-section) var(--ed-theme-spacing-inline);
+	display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--ed-theme-spacing-inline);
+	padding: var(--ed-theme-spacing-inline) var(--ed-theme-spacing-flow);
 }
+
+/* ---------- The sections around the stage ----------
+ * The lab's own bands: AI dev concepts above the pipeline; the Eddie layer and
+ * bfw-process below it. Names always show; each description shows on click. */
+/* Scaled down as a whole (shadow DOM included) so the stage keeps the room. */
+.ed-r-rails-present__layer { --_zoom: 0.72; zoom: var(--_zoom); display: flex; gap: var(--ed-theme-spacing-inline); align-items: stretch; min-height: 0; max-block-size: calc(34vh / var(--_zoom)); overflow-y: auto; }
+.ed-r-rails-present__layer:empty { display: none; }
+@media (min-height: 56rem) { .ed-r-rails-present__layer { --_zoom: 0.88; } }
+.ed-r-rails-present__layer > ed-band { flex: 1 1 0; min-width: 0; --ed-band-padding-block: var(--ed-theme-spacing-inline); }
+.ed-r-rails-present__layer > ed-band[variant="knockout"] { flex-grow: 2; }
+.ed-r-rails-present__layer ed-layout-container { --ed-layout-container-padding-inline: var(--ed-theme-spacing-inline); }
+.ed-r-rails-present__layer .ed-r-rails-lab__rail { gap: var(--ed-theme-spacing-inline); }
+.ed-r-rails-present__layer--top .ed-r-rails-lab__rail { flex-direction: row; align-items: flex-start; }
+.ed-r-rails-present__layer--top .ed-r-rails-lab__rail > ed-heading { flex: 0 0 calc(var(--ed-theme-spacing-flow) * 9); padding-block-start: var(--ed-theme-spacing-inline); }
+.ed-r-rails-present__layer .ed-r-rails-lab__concepts { flex: 1; flex-wrap: nowrap; gap: var(--ed-theme-spacing-inline); }
+.ed-r-rails-present__layer .ed-r-rails-lab__concepts > * { flex: 1 1 0; }
+/* The Eddie layer: the brain and the packages side by side. */
+.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail > ed-heading + .ed-r-rails-lab__rail { flex: 1; }
+.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail:has(> ed-heading + .ed-r-rails-lab__rail) { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail:has(> ed-heading + .ed-r-rails-lab__rail) > ed-heading { grid-column: 1 / -1; }
+.ed-r-rails-present__layer .ed-r-rails-lab__packages { gap: var(--ed-theme-spacing-inline); }
+.ed-r-rails-present__layer .ed-r-rails-lab__packages > * { flex: 0 1 auto; }
+.ed-r-rails-present__layer .ed-r-rails-lab__package { padding: var(--ed-theme-border-width-lg) var(--ed-theme-spacing-inline); border: var(--ed-theme-border-width-sm) solid var(--ed-theme-color-border-knockout); border-radius: var(--ed-border-radius-4); }
+.ed-r-rails-present__layer .ed-r-rails-lab__package[data-open] { flex-basis: 100%; }
+.ed-r-rails-present__layer .ed-r-rails-lab__concept[data-open] { flex-grow: 2; }
+.ed-r-rails-present__layer .ed-r-rails-lab__phases { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: 0; }
+
+/* The show/hide control is the item's own name. */
+.ed-r-rails-present__toggle, .ed-r-rails-present__layer .ed-r-rails-lab__concept-toggle {
+	display: inline-flex; align-items: center; gap: var(--ed-theme-spacing-inline); padding: 0; border: 0; background: transparent;
+	color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.ed-r-rails-present__toggle ed-icon, .ed-r-rails-present__layer .ed-r-rails-lab__concept-toggle ed-icon { transition: transform var(--ed-theme-animation-viz-step) ease-in-out; }
+.ed-r-rails-present__layer [aria-expanded="false"] > ed-icon { transform: rotate(-90deg); }
+.ed-r-rails-present__toggle:focus-visible, .ed-r-rails-present__layer .ed-r-rails-lab__concept-toggle:focus-visible { outline: var(--ed-theme-border-width-md) solid currentColor; outline-offset: var(--ed-theme-border-width-md); }
+.ed-r-rails-present__layer [data-open] :is(.ed-r-rails-lab__description, ed-text-passage) { animation: ed-r-rails-fade var(--ed-theme-animation-viz-appear) ease-out both; }
+
+/* Section items arriving this level appear; the ones the focused step uses are marked. */
+.ed-r-rails-present__layer [data-stage="new"] { animation: ed-r-rails-appear var(--ed-theme-animation-viz-appear) ease-out both; outline: var(--ed-theme-border-width-lg) solid var(--ed-theme-color-border-viz-edge); outline-offset: var(--ed-theme-border-width-sm); }
+.ed-r-rails-present__layer [data-connected] { outline: var(--ed-theme-border-width-lg) solid var(--ed-theme-color-border-viz-edge); outline-offset: var(--ed-theme-border-width-sm); }
+.ed-r-rails-present__layer ed-band[variant="knockout"] [data-connected], .ed-r-rails-present__layer ed-band[variant="knockout"] [data-stage="new"] { outline-color: currentColor; }
+
+/* Leaders: quieter than edges, from a section item to the step that uses it. */
+.ed-r-rails-present__leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.ed-r-rails-present__leader-end { fill: var(--ed-theme-color-border-viz-leader); }
 
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline-scroll { position: relative; overflow: hidden; padding: 0; outline: none;
 	/* The camera's frame fades at its sides, so a neighbouring step reads as "more this way", not as cut off. */
@@ -46,19 +90,9 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-lab[data-presenting] li[data-category="system"] { --_cat: var(--ed-theme-color-background-viz-6); }
 
 /* Card states. Off-stage cards keep their place, so nothing jumps when they arrive. */
-.ed-r-rails-lab[data-presenting] li[data-stage="off"] { visibility: hidden; }
-.ed-r-rails-lab[data-presenting] li[data-stage="new"] > article { animation: ed-r-rails-appear var(--ed-theme-animation-viz-appear) ease-out both; outline: var(--ed-theme-border-width-lg) solid var(--_cat); outline-offset: var(--ed-theme-border-width-lg); }
-.ed-r-rails-lab[data-presenting] li[data-stage="changed"] > article { animation: ed-r-rails-pulse var(--ed-theme-animation-viz-pulse) ease-out 2; outline: var(--ed-theme-border-width-lg) solid var(--_cat); outline-offset: var(--ed-theme-border-width-lg); }
-.ed-r-rails-lab[data-presenting][data-beat="run"] li[data-stage="on"] > article { animation: ed-r-rails-appear var(--ed-theme-animation-viz-appear) ease-out both; animation-name: none; }
-
-/* System nodes: circles are things. Absolutely placed in stage units by the script. */
-.ed-r-rails-present__row { position: absolute; inset: 0; pointer-events: none; }
-.ed-r-rails-present__node { position: absolute; transform: translate(-50%, -50%); transition: inset var(--ed-theme-animation-viz-step) ease-in-out, opacity var(--ed-theme-animation-viz-step); }
-.ed-r-rails-present__node[data-stage="off"] { display: none; }
-.ed-r-rails-present__node[data-ghost] { opacity: var(--ed-theme-opacity-viz-ghost); }
-.ed-r-rails-present__node[data-stage="new"] ed-shape { animation: ed-r-rails-appear var(--ed-theme-animation-viz-appear) ease-out both; }
-.ed-r-rails-present__node[data-stage="changed"] ed-shape { animation: ed-r-rails-pulse-scale var(--ed-theme-animation-viz-pulse) ease-out 2; }
-.ed-r-rails-present__node ed-icon { --ed-icon-width: calc(var(--ed-theme-spacing-flow) * 1.5); --ed-icon-height: calc(var(--ed-theme-spacing-flow) * 1.5); }
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="off"] { visibility: hidden; }
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="new"] > article { animation: ed-r-rails-appear var(--ed-theme-animation-viz-appear) ease-out both; outline: var(--ed-theme-border-width-lg) solid var(--_cat); outline-offset: var(--ed-theme-border-width-lg); }
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="changed"] > article { animation: ed-r-rails-pulse var(--ed-theme-animation-viz-pulse) ease-out 2; outline: var(--ed-theme-border-width-lg) solid var(--_cat); outline-offset: var(--ed-theme-border-width-lg); }
 
 /* Lines: one edge colour and width, directed; leaders quieter than edges. */
 .ed-r-rails-present__lines { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: visible; pointer-events: none; }
@@ -73,7 +107,7 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 }
 /* Draw: connection and order. The line draws in, then its arrowhead appears. */
 .is-drawing path { stroke-dasharray: 1; animation: ed-r-rails-draw var(--ed-theme-animation-viz-draw) ease-out both; }
-.is-drawing .ed-r-rails-present__arrowhead, .is-drawing text { animation: ed-r-rails-fade var(--ed-theme-animation-viz-appear) ease-out both; animation-delay: var(--ed-theme-animation-viz-draw); stroke-dasharray: none; }
+.is-drawing .ed-r-rails-present__arrowhead, .is-drawing text, .is-drawing circle { animation: ed-r-rails-fade var(--ed-theme-animation-viz-appear) ease-out both; animation-delay: var(--ed-theme-animation-viz-draw); stroke-dasharray: none; }
 /* Travel: flow is happening now. One lap, then still. */
 .ed-r-rails-present__traveller { fill: var(--ed-theme-color-border-viz-edge); offset-rotate: 0deg; animation: ed-r-rails-travel var(--ed-theme-animation-viz-travel) ease-in-out both; opacity: 0; }
 
@@ -85,12 +119,11 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 @keyframes ed-r-rails-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes ed-r-rails-appear { from { opacity: 0; transform: translateY(var(--ed-theme-spacing-flow)); } to { opacity: 1; transform: none; } }
 @keyframes ed-r-rails-pulse { 0% { outline-offset: var(--ed-theme-border-width-lg); } 50% { outline-offset: var(--ed-theme-spacing-inline); } 100% { outline-offset: var(--ed-theme-border-width-lg); } }
-@keyframes ed-r-rails-pulse-scale { 50% { transform: scale(1.12); } }
 @keyframes ed-r-rails-travel { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 
 /* Reduced motion: every motion shows its end state. Nothing is lost. */
 @media (prefers-reduced-motion: reduce) {
-	.ed-r-rails-present__world, .ed-r-rails-present__node { transition: none; }
-	.ed-r-rails-lab[data-presenting] *, .ed-r-rails-present__lines * { animation: none !important; }
+	.ed-r-rails-present__world { transition: none; }
+	.ed-r-rails-lab[data-presenting] *, .ed-r-rails-present__lines *, .ed-r-rails-present__leaders * { animation: none !important; transition: none !important; }
 	.ed-r-rails-present__traveller { display: none; }
 }

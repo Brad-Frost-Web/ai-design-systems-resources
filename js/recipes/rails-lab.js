@@ -55,6 +55,7 @@ class RailsLab extends HTMLElement {
 			else if (key === "ArrowLeft" || key === "PageUp") { e.preventDefault(); e.stopImmediatePropagation(); this.present.step(-1); }
 			else if (/^[1-7]$/.test(key)) { e.preventDefault(); e.stopImmediatePropagation(); this.present.go(Number(key) - 1, 0); }
 			else if (key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); if (document.fullscreenElement) document.exitFullscreen(); else this.present.close(); }
+			else if (key === "d" || key === "D") { e.preventDefault(); e.stopImmediatePropagation(); this.present.toggleAll(); }
 			else if (key === "f" || key === "F") { e.preventDefault(); e.stopImmediatePropagation(); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
 			else e.stopImmediatePropagation();
 		}, true);

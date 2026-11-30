@@ -1,19 +1,20 @@
-import "@brad-frost-web/eddie-web-components/components/shape/shape.js";
 import "@brad-frost-web/eddie-web-components/components/viz-legend/viz-legend.js";
 import "@brad-frost-web/eddie-web-components/components/icon/icon.js";
-import { beatsFor, onStage, clampBeat, stepFrom, spread } from "./rails-present-beats.mjs";
+import { beatsFor, onStage, clampBeat, stepFrom } from "./rails-present-beats.mjs";
 
 /**
  * Present mode for the Rails lab (#33, 2026-11-30). The lab's own cards stay
  * exactly as they are; this draws Eddie's diagram language around them:
  * colour = category (with a key in words), every edge one colour and
- * directed, loops as curved edges, leaders from the system pieces to the
- * steps that use them, and motion that means one thing each (draw, appear,
- * step, pulse, travel). A stepped build with Previous/Next; nothing autoplays.
+ * directed, loops as curved edges, and motion that means one thing each
+ * (draw, appear, step, pulse, travel). The lab's own sections sit around the
+ * stage: AI dev concepts above; the Eddie layer and bfw-process below. Every
+ * item there keeps its words and shows or hides its description on click.
+ * Leaders run from those items to the step that uses them. A stepped build
+ * with Previous/Next; nothing autoplays.
  */
 const SVG = "http://www.w3.org/2000/svg";
-const ROW = 240; // height of a node row, in stage units
-const NODE = 168; // minimum centre-to-centre spacing for nodes
+const LOOP = 88; // headroom above the cards for the loop arcs, in stage units
 const PAD = 48; // breathing room around the camera's subject
 
 const svgEl = (name, attrs = {}) => {
@@ -56,6 +57,7 @@ export class RailsPresent {
 		document.documentElement.classList.add("ed-r-rails-present-root");
 		this.lab.querySelectorAll("[data-present-chrome]").forEach(el => el.hidden = false);
 		this.buildStage();
+		this.buildLayers();
 		this.drawn.clear();
 		const spectrum = this.lab.querySelector(".ed-r-rails-lab__spectrum");
 		this.lab.style.setProperty("--ed-r-rails-present-top", `${spectrum.offsetHeight}px`);
@@ -64,6 +66,8 @@ export class RailsPresent {
 		this.resize = new ResizeObserver(() => this.layout(false));
 		this.resize.observe(this.scroll);
 		this.resize.observe(this.list);
+		this.onClick = e => this.toggleFromClick(e);
+		this.lab.addEventListener("click", this.onClick, true);
 		document.fonts?.ready.then(() => this.layout(false));
 	}
 
@@ -80,6 +84,10 @@ export class RailsPresent {
 		this.scroll.append(this.list);
 		this.world?.remove();
 		this.world = null;
+		this.lab.removeEventListener("click", this.onClick, true);
+		clearTimeout(this.leaderTimer);
+		this.teardownLayers();
+		this.lab.querySelector("[data-present-live]").textContent = "";
 		if (document.fullscreenElement) document.exitFullscreen?.();
 		const url = new URL(location.href);
 		url.searchParams.delete("present"); url.searchParams.delete("beat");
@@ -88,33 +96,106 @@ export class RailsPresent {
 		this.returnFocus?.focus?.();
 	}
 
-	/** The stage: a world the camera moves over, holding node rows, the real list, and the line layer. */
+	/** The stage: a world the camera moves over, holding the real list and the line layer. */
 	buildStage() {
 		this.world = document.createElement("div");
 		this.world.className = "ed-r-rails-present__world";
 		this.svg = svgEl("svg", { class: "ed-r-rails-present__lines", "aria-hidden": "true" });
-		this.top = document.createElement("div");
-		this.top.className = "ed-r-rails-present__row ed-r-rails-present__row--top";
-		this.bottom = document.createElement("div");
-		this.bottom.className = "ed-r-rails-present__row ed-r-rails-present__row--bottom";
-		this.nodeEls = new Map();
-		for (const node of this.config.nodes) {
-			const wrap = document.createElement("div");
-			wrap.className = "ed-r-rails-present__node";
-			wrap.dataset.node = node.id;
-			const variant = this.config.categories.find(c => c.id === node.category).variant;
-			wrap.innerHTML = `<ed-shape shape="circle" size="md" variant="${variant}"><ed-icon name="${node.icon}"></ed-icon></ed-shape>`;
-			wrap.firstElementChild.label = node.label;
-			(node.row === "top" ? this.top : this.bottom).append(wrap);
-			this.nodeEls.set(node.id, wrap);
-		}
-		this.world.append(this.top, this.list, this.bottom, this.svg);
+		this.world.append(this.list, this.svg);
 		this.scroll.append(this.world);
 		const legend = this.lab.querySelector("[data-present-legend]");
 		legend.items = [
 			...this.config.categories.map(c => ({ label: c.label, variant: c.variant, shape: c.shape })),
 			{ label: "Flow", line: "real" },
 		];
+	}
+
+	/**
+	 * The lab's own sections, moved around the stage while presenting and put
+	 * back on exit: AI dev concepts above, the Eddie layer and bfw-process below.
+	 * Each item gets a show/hide control on its own name; nothing is reworded.
+	 */
+	buildLayers() {
+		const bands = [...this.lab.querySelectorAll(".ed-r-rails-lab__band")];
+		this.homes = bands.map(band => { const mark = document.createComment("rails-band"); band.before(mark); return [mark, band]; });
+		this.layerTop = document.createElement("div");
+		this.layerTop.className = "ed-r-rails-present__layer ed-r-rails-present__layer--top";
+		this.layerBottom = document.createElement("div");
+		this.layerBottom.className = "ed-r-rails-present__layer ed-r-rails-present__layer--bottom";
+		this.layerTop.append(bands[0]);
+		this.layerBottom.append(...bands.slice(1));
+		this.scroll.before(this.layerTop);
+		this.scroll.after(this.layerBottom);
+		this.leaderSvg = svgEl("svg", { class: "ed-r-rails-present__leaders", "aria-hidden": "true" });
+		this.scroll.parentElement.append(this.leaderSvg);
+
+		// Every item with a description: its name becomes the control that shows or hides it.
+		this.toggles = [];
+		const add = (item, heading, descriptions, existing) => {
+			let button = existing;
+			if (!button) {
+				button = document.createElement("button");
+				button.type = "button";
+				button.className = "ed-r-rails-present__toggle";
+				heading.dataset.presentOriginal = heading.innerHTML;
+				button.innerHTML = `${heading.innerHTML}<ed-icon name="chevron-down"></ed-icon>`;
+				heading.replaceChildren(button);
+			} else {
+				button.dataset.presentTitle = button.title;
+				button.title = "";
+			}
+			button.dataset.presentToggle = String(this.toggles.length);
+			this.toggles.push({ item, heading, button, descriptions, created: !existing });
+		};
+		this.lab.querySelectorAll(".ed-r-rails-lab__concept").forEach(item =>
+			add(item, item.querySelector("ed-heading"), [item.querySelector("[data-description]")], item.querySelector("[data-concept-toggle]")));
+		this.lab.querySelectorAll(".ed-r-rails-lab__band .ed-r-rails-lab__package").forEach(item =>
+			add(item, item.querySelector("ed-heading"), [item.querySelector("ed-text-passage")]));
+		const process = this.lab.querySelector('.ed-r-rails-lab__band[data-piece="cfg-process"]');
+		if (process) add(process, process.querySelector("ed-heading"), [process.querySelector(".ed-r-rails-lab__rail > ed-text-passage")]);
+		this.expanded = new Set();
+		this.applyToggles();
+	}
+
+	teardownLayers() {
+		for (const t of this.toggles || []) {
+			if (t.created) { t.heading.innerHTML = t.heading.dataset.presentOriginal; delete t.heading.dataset.presentOriginal; }
+			else { t.button.title = t.button.dataset.presentTitle || ""; delete t.button.dataset.presentToggle; t.button.removeAttribute("aria-expanded"); }
+			t.descriptions.forEach(d => d && (d.hidden = false));
+			t.item.removeAttribute("data-open");
+		}
+		this.toggles = [];
+		for (const [mark, band] of this.homes || []) { mark.replaceWith(band); }
+		this.homes = [];
+		this.lab.querySelectorAll("[data-connected], [data-stage]").forEach(el => { el.removeAttribute("data-connected"); el.removeAttribute("data-stage"); });
+		this.layerTop?.remove(); this.layerBottom?.remove(); this.leaderSvg?.remove();
+	}
+
+	/** Show or hide one item's description; the lab's own "all descriptions" toggle stays a lab-view thing. */
+	toggleFromClick(e) {
+		const button = e.target.closest?.("[data-present-toggle]");
+		if (!button || !this.active) return;
+		e.stopPropagation();
+		e.preventDefault();
+		const i = Number(button.dataset.presentToggle);
+		if (this.expanded.has(i)) this.expanded.delete(i); else this.expanded.add(i);
+		this.applyToggles();
+	}
+
+	/** Show or hide every description at once (the D key). */
+	toggleAll() {
+		const all = this.expanded.size < this.toggles.length;
+		this.expanded = new Set(all ? this.toggles.map((_, i) => i) : []);
+		this.applyToggles();
+	}
+
+	applyToggles() {
+		this.toggles.forEach((t, i) => {
+			const open = this.expanded.has(i);
+			t.descriptions.forEach(d => d && (d.hidden = !open));
+			t.button.setAttribute("aria-expanded", String(open));
+			t.item.toggleAttribute("data-open", open);
+		});
 	}
 
 	go(rung, beat) {
@@ -156,22 +237,29 @@ export class RailsPresent {
 			if (changing.has(card.key)) state = "changed";
 			card.li.dataset.stage = state;
 		}
-		// Nodes: present once their level is reached; new on the intro of their level.
-		for (const node of this.config.nodes) {
-			const el = this.nodeEls.get(node.id);
-			let state = node.in <= this.rung ? "on" : "off";
-			if (beat.kind === "intro" && node.in === this.rung) state = "new";
-			else if (beat.kind === "intro" && node.changes.includes(this.rung)) state = "changed";
-			el.dataset.stage = state;
-		}
+		// Section items: arriving at this level appear on the intro; the items a
+		// focused step uses are marked connected, with leaders drawn to them.
+		const fresh = this.sectionItems().filter(el => Number(el.dataset.in) === this.rung && !el.hidden);
+		this.sectionItems().forEach(el => el.toggleAttribute("data-stage", false));
+		if (beat.kind === "intro") fresh.forEach(el => el.dataset.stage = "new");
+		const focusKeys = beat.kind === "add" ? [beat.key] : beat.kind === "change" ? beat.keys : [];
+		const uses = new Set(this.cards.filter(c => focusKeys.includes(c.key)).flatMap(c => c.uses));
+		this.sectionItems().forEach(el => el.toggleAttribute("data-connected", uses.has(el.dataset.piece)));
+		this.applyToggles();
+		this.fresh = fresh;
 		this.announce(beat, level);
 		this.layout(true);
+	}
+
+	/** The lab's concept, Eddie and bfw-process pieces, as moved around the stage. */
+	sectionItems() {
+		return [...this.lab.querySelectorAll(".ed-r-rails-present__layer [data-piece]")];
 	}
 
 	announce(beat, level) {
 		const live = this.lab.querySelector("[data-present-live]");
 		const card = key => this.cards.find(c => c.key === key)?.title;
-		const nodes = this.config.nodes.filter(n => n.in === this.rung).map(n => n.label);
+		const nodes = (this.fresh || []).map(el => el.querySelector("ed-heading")?.textContent.trim()).filter(Boolean);
 		const text = {
 			intro: `Level ${this.rung + 1}: ${level.title}. ${level.adds}${nodes.length ? ` Adds ${nodes.join(", ")}.` : ""}`,
 			add: `Added step: ${card(beat.key)}.`,
@@ -181,52 +269,57 @@ export class RailsPresent {
 		live.textContent = text;
 	}
 
-	/** Measure the laid-out stage, then place nodes, draw lines and move the camera. */
+	/** Measure the laid-out stage, then draw lines and move the camera. */
 	layout(animate) {
 		if (!this.world) return;
 		const box = el => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
-		const listTop = ROW;
+		const listTop = LOOP;
 		this.list.style.marginBlockStart = `${listTop}px`;
 		const shown = this.cards.filter(c => !c.li.hidden);
-		const boxes = new Map(shown.map(c => [c.key, { ...box(c.li), y: box(c.li).y }]));
+		const boxes = new Map(shown.map(c => [c.key, box(c.li)]));
 		const listH = Math.max(...shown.map(c => boxes.get(c.key).h), 0);
 		const listW = this.list.scrollWidth;
-		const worldH = listTop + listH + ROW;
+		const worldH = listTop + listH + PAD;
 		this.world.style.width = `${listW}px`;
 		this.world.style.height = `${worldH}px`;
 		this.svg.setAttribute("width", listW);
 		this.svg.setAttribute("height", worldH);
 		this.svg.setAttribute("viewBox", `0 0 ${listW} ${worldH}`);
 		const live = this.cards.filter(c => ["on", "new", "changed"].includes(c.li.dataset.stage) && !c.li.hidden);
-
-		// Place each node over (or under) the steps that use it, spread so none overlap.
-		// On a step's beat, the pieces it uses gather at that step; the rest step back (ghost).
-		const beat = beatsFor(this.rung, this.items)[this.beat];
-		const focusKeys = beat.kind === "add" ? [beat.key] : beat.kind === "change" ? beat.keys : [];
-		const focus = live.filter(c => focusKeys.includes(c.key));
-		const usedBy = (node, cards) => cards.filter(c => c.uses.some(u => node.pieces.includes(u)));
-		for (const row of ["top", "bottom"]) {
-			const nodes = this.config.nodes.filter(n => n.row === row && n.in <= this.rung);
-			const wanted = nodes.map((node, i) => {
-				const near = usedBy(node, focus);
-				this.nodeEls.get(node.id).toggleAttribute("data-ghost", focus.length > 0 && !near.length);
-				const users = near.length ? near : live.filter(c => c.uses.some(u => node.pieces.includes(u)));
-				if (!users.length) return listW * (i + 1) / (nodes.length + 1);
-				return users.reduce((sum, c) => sum + boxes.get(c.key).x + boxes.get(c.key).w / 2, 0) / users.length;
-			});
-			const order = wanted.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]);
-			const xs = spread(order.map(([x]) => x), NODE, NODE / 2);
-			order.forEach(([, i], k) => {
-				const node = nodes[i];
-				node._x = xs[k];
-				node._y = row === "top" ? ROW * 0.35 : listTop + listH + ROW * 0.6;
-				const el = this.nodeEls.get(node.id);
-				el.style.insetInlineStart = `${node._x}px`;
-				el.style.insetBlockStart = `${node._y}px`;
-			});
-		}
 		this.camera(live, boxes, listTop, listH, animate);
 		this.draw(live, boxes, listTop, listH, animate);
+		// Leaders cross from the sections to the stage, so they're drawn once the camera has settled.
+		clearTimeout(this.leaderTimer);
+		this.leaderSvg.replaceChildren();
+		const settle = !reduced() ? (parseFloat(getComputedStyle(this.world).transitionDuration) || 0) * 1000 + 40 : 0;
+		this.leaderTimer = setTimeout(() => this.drawLeaders(animate), (this.tour ? this.tourMs + 900 : 0) + settle);
+	}
+
+	/** Quiet leaders from each connected section item to the focused step that uses it. */
+	drawLeaders(animate) {
+		if (!this.active) return;
+		const beat = beatsFor(this.rung, this.items)[this.beat];
+		const focusKeys = beat.kind === "add" ? [beat.key] : beat.kind === "change" ? beat.keys : [];
+		const area = this.scroll.parentElement.getBoundingClientRect();
+		const frame = this.scroll.getBoundingClientRect();
+		this.leaderSvg.setAttribute("viewBox", `0 0 ${area.width} ${area.height}`);
+		this.leaderSvg.replaceChildren();
+		for (const card of this.cards.filter(c => focusKeys.includes(c.key) && !c.li.hidden)) {
+			const c = card.li.getBoundingClientRect();
+			for (const el of this.sectionItems().filter(el => el.hasAttribute("data-connected"))) {
+				let r = el.getBoundingClientRect();
+				// A package tucked inside the closed accordion: point at the accordion instead.
+				if (!r.width) { const host = el.closest("ed-accordion"); if (!host) continue; r = host.getBoundingClientRect(); }
+				const above = r.bottom <= frame.top + 1;
+				const x1 = r.left + r.width / 2 - area.left, y1 = (above ? r.bottom : r.top) - area.top;
+				const x2 = Math.min(Math.max(c.left + c.width / 2, frame.left), frame.right) - area.left;
+				const y2 = Math.min(Math.max(above ? c.top : c.bottom, frame.top), frame.bottom) - area.top;
+				const g = svgEl("g", { class: `ed-r-rails-present__leader${animate && !reduced() ? " is-drawing" : ""}` });
+				g.append(svgEl("path", { d: `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}`, pathLength: "1" }));
+				g.append(svgEl("circle", { cx: x2, cy: y2, r: "4", class: "ed-r-rails-present__leader-end" }));
+				this.leaderSvg.append(g);
+			}
+		}
 	}
 
 	draw(live, boxes, listTop, listH, animate) {
@@ -270,27 +363,10 @@ export class RailsPresent {
 			const a = boxes.get(card.key), b = boxes.get(back.key);
 			const y = listTop;
 			const x1 = a.x + a.w / 2, x2 = b.x + b.w / 2;
-			const lift = Math.min(ROW * 0.28, 40 + Math.abs(x1 - x2) * 0.08);
+			const lift = Math.min(LOOP * 0.7, 40 + Math.abs(x1 - x2) * 0.08);
 			const d = `M${x1},${y} C${x1},${y - lift} ${x2},${y - lift} ${x2},${y - 12}`;
 			const label = card.key === "feedback" ? this.config.loops.feedback : this.config.loops.revise;
 			addPath(`loop:${card.key}>${back.key}`, d, "ed-r-rails-present__edge ed-r-rails-present__edge--loop", label, [(x1 + x2) / 2, y - lift * 0.75 - 8], [x2, y, 90]);
-		}
-		// Leaders: quiet lines from a system node to the steps that use it,
-		// only for what this beat is about.
-		const focusCards = beat.kind === "add" ? live.filter(c => c.key === beat.key)
-			: beat.kind === "change" ? live.filter(c => beat.keys.includes(c.key))
-			: beat.kind === "intro" ? live : [];
-		const focusNodes = this.config.nodes.filter(n => n.in <= this.rung && (beat.kind !== "intro" || n.in === this.rung));
-		for (const node of focusNodes) {
-			for (const card of focusCards) {
-				if (!card.uses.some(u => node.pieces.includes(u))) continue;
-				const b = boxes.get(card.key);
-				const cx = b.x + b.w / 2;
-				const top = node.row === "top";
-				const y1 = top ? node._y + 64 : node._y - 64;
-				const y2 = top ? listTop : listTop + listH;
-				addPath(`leader:${node.id}>${card.key}:${this.rung}:${this.beat}`, `M${node._x},${y1} L${cx},${y2}`, "ed-r-rails-present__leader", "", null);
-			}
 		}
 		// Travel: on the run beat, a dot rides each edge in order. Stops after one lap (2.2.2).
 		if (beat.kind === "run" && !reduced()) {
@@ -309,10 +385,8 @@ export class RailsPresent {
 	camera(live, boxes, listTop, listH, animate) {
 		const beat = beatsFor(this.rung, this.items)[this.beat];
 		const vw = this.scroll.clientWidth, vh = this.scroll.clientHeight;
-		const nodes = this.config.nodes.filter(n => n.in <= this.rung);
-		const hasTop = nodes.some(n => n.row === "top"), hasBottom = nodes.some(n => n.row === "bottom");
-		const y1 = hasTop ? 0 : listTop - ROW * 0.5;
-		const y2 = hasBottom ? listTop + listH + ROW : listTop + listH + 24;
+		const y1 = 0;
+		const y2 = listTop + listH + 24;
 		const span = cards => {
 			let a = Infinity, b = -Infinity;
 			for (const card of cards) { const box = boxes.get(card.key); a = Math.min(a, box.x); b = Math.max(b, box.x + box.w); }
@@ -332,10 +406,10 @@ export class RailsPresent {
 		else if (beat.kind === "change") subject = beat.keys.flatMap(around);
 		else subject = live;
 		let [x1, x2] = span(subject);
-		if (beat.kind === "intro" || beat.kind === "run" || !subject.length) nodes.forEach(n => { x1 = Math.min(x1, n._x - 90); x2 = Math.max(x2, n._x + 90); });
 		if (!Number.isFinite(x1)) { x1 = 0; x2 = Math.max(vw, 1); }
 		const end = fit(x1, x2);
 		this.tour?.cancel();
+		this.tour = null;
 		this.world.style.transform = end;
 		// See it run: on a long pipeline the camera rides along with the flow at a
 		// readable size, then pulls back to the whole picture. Under five seconds (2.2.2).
@@ -346,7 +420,8 @@ export class RailsPresent {
 			this.tourMs = Math.min(4500, windows.length * 700);
 			this.world.style.transition = "none";
 			this.tour = this.world.animate([...windows.map(transform => ({ transform })), { transform: end }], { duration: this.tourMs + 900, easing: "ease-in-out" });
-			this.tour.finished.then(() => { this.world.style.transition = ""; }, () => { this.world.style.transition = ""; });
+			const world = this.world;
+			this.tour.finished.then(() => { world.style.transition = ""; }, () => { world.style.transition = ""; });
 		} else {
 			this.tourMs = 0;
 		}
