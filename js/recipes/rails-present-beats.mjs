@@ -12,6 +12,9 @@
 /** Cards whose copy changes with the level, so they get a "change" beat. */
 export const CHANGING = ["generate", "output-preview", "s7"];
 
+/** Cards already in place when the presentation opens, so level 1 never starts on a blank stage. */
+export const PRESET = ["entry"];
+
 export function visibleAt(item, rung) {
 	return item.in <= rung && (item.out === undefined || item.out > rung);
 }
@@ -22,7 +25,7 @@ export function visibleAt(item, rung) {
  */
 export function beatsFor(rung, items) {
 	const visible = items.filter(item => visibleAt(item, rung));
-	const added = visible.filter(item => item.in === rung).map(item => item.key);
+	const added = visible.filter(item => item.in === rung && !PRESET.includes(item.key)).map(item => item.key);
 	const changed = rung === 0 ? [] : visible.filter(item => item.in < rung && CHANGING.includes(item.key)).map(item => item.key);
 	return [
 		{ kind: "intro" },
@@ -37,7 +40,7 @@ export function onStage(rung, beat, items) {
 	const beats = beatsFor(rung, items);
 	const upTo = beats.slice(0, clampBeat(beat, beats.length) + 1);
 	const added = new Set(upTo.filter(b => b.kind === "add").map(b => b.key));
-	return items.filter(item => visibleAt(item, rung) && (item.in < rung || added.has(item.key))).map(item => item.key);
+	return items.filter(item => visibleAt(item, rung) && (item.in < rung || added.has(item.key) || PRESET.includes(item.key))).map(item => item.key);
 }
 
 export function clampBeat(beat, count) {

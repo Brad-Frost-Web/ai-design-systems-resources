@@ -24,9 +24,10 @@ test("every level opens with an intro and ends with the whole process running", 
 });
 
 test("level 1 builds the prompted loop one card at a time", () => {
-	assert.deepEqual(beatsFor(0, items).filter(b => b.kind === "add").map(b => b.key), ["entry", "generate", "output-preview", "s7"]);
-	assert.deepEqual(onStage(0, 0, items), []);
-	assert.deepEqual(onStage(0, 2, items), ["entry", "generate"]);
+	assert.deepEqual(beatsFor(0, items).filter(b => b.kind === "add").map(b => b.key), ["generate", "output-preview", "s7"]);
+	// The prompt card is in place from the first beat, so the stage never opens blank.
+	assert.deepEqual(onStage(0, 0, items), ["entry"]);
+	assert.deepEqual(onStage(0, 1, items), ["entry", "generate"]);
 });
 
 test("a later level keeps earlier cards on stage and points at the cards whose words change", () => {
