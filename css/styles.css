@@ -158,7 +158,7 @@
   --ed-color-transparent-25: #00000040;
   --ed-color-transparent-90: #000000e5;
   --ed-theme-color-background-diagram-design: var(--ed-color-diagram-purple-500);
-  --ed-theme-color-background-diagram-repo: var(--ed-color-diagram-orange-500);
+  --ed-theme-color-background-diagram-repo: var(--ed-color-brand-orange-800);
   --ed-theme-color-background-diagram-package: var(--ed-color-diagram-gold-500);
   --ed-theme-color-background-diagram-product: var(--ed-color-diagram-green-500);
   --ed-theme-color-background-default: var(--ed-color-brand-cream-300);
@@ -173,7 +173,7 @@
   --ed-theme-color-background-brand-knockout: var(--ed-color-brand-orange-800);
   --ed-theme-color-background-brand-knockout-hover: var(--ed-color-brand-orange-900);
   --ed-theme-color-background-selected: var(--ed-color-brand-orange-800);
-  --ed-theme-color-background-accent-1: var(--ed-color-brand-orange-700);
+  --ed-theme-color-background-accent-1: var(--ed-color-brand-orange-800);
   --ed-theme-color-background-accent-2: var(--ed-color-brand-blue-light-500);
   --ed-theme-color-background-accent-3: var(--ed-color-brand-blue-dark-800);
   --ed-theme-color-background-accent-4: var(--ed-color-brand-mustard-500);
@@ -209,9 +209,13 @@
   --ed-theme-color-background-viz-11: var(--ed-color-brand-blue-dark-500);
   --ed-theme-color-background-viz-12: var(--ed-color-brand-brown-500);
   --ed-theme-color-content-on-diagram-design: var(--ed-color-neutral-white);
-  --ed-theme-color-content-on-diagram-repo: var(--ed-color-brand-brown-900);
+  --ed-theme-color-content-on-diagram-repo: var(--ed-color-brand-cream-300);
   --ed-theme-color-content-on-diagram-package: var(--ed-color-brand-brown-900);
   --ed-theme-color-content-on-diagram-product: var(--ed-color-brand-brown-900);
+  --ed-theme-color-content-viz-positive: var(--ed-theme-color-content-utility-success);
+  --ed-theme-color-content-viz-negative: var(--ed-theme-color-content-utility-error);
+  --ed-theme-color-content-viz-neutral: var(--ed-theme-color-content-default);
+  --ed-theme-color-content-viz-label: var(--ed-theme-color-content-default);
   --ed-theme-color-content-default: var(--ed-color-brand-brown-900);
   --ed-theme-color-content-default-hover: var(--ed-color-brand-brown-700);
   --ed-theme-color-content-subtle: var(--ed-color-brand-orange-800);
@@ -232,7 +236,7 @@
   --ed-theme-color-content-accent-7: var(--ed-color-brand-cream-500);
   --ed-theme-color-content-accent-8: var(--ed-color-brand-cream-800);
   --ed-theme-color-content-on-surface: var(--ed-theme-color-content-default);
-  --ed-theme-color-content-on-accent-1: var(--ed-color-brand-brown-900);
+  --ed-theme-color-content-on-accent-1: var(--ed-color-brand-cream-300);
   --ed-theme-color-content-on-accent-2: var(--ed-color-brand-brown-900);
   --ed-theme-color-content-on-accent-3: var(--ed-color-brand-cream-300);
   --ed-theme-color-content-on-accent-4: var(--ed-color-brand-brown-900);
@@ -249,7 +253,27 @@
   --ed-theme-color-content-utility-warning: var(--ed-color-utility-yellow-600);
   --ed-theme-color-content-utility-success: var(--ed-color-utility-green-600);
   --ed-theme-color-content-utility-info: var(--ed-color-utility-blue-600);
-  --ed-theme-color-content-viz-label: var(--ed-theme-color-content-default);
+  --ed-theme-color-content-on-viz-1: var(--ed-theme-color-content-default);
+  --ed-theme-color-content-on-viz-2: var(--ed-theme-color-content-knockout);
+  --ed-theme-color-content-on-viz-3: var(--ed-theme-color-content-default);
+  --ed-theme-color-content-on-viz-4: var(--ed-theme-color-content-knockout);
+  --ed-theme-color-content-on-viz-5: var(--ed-theme-color-content-default);
+  --ed-theme-color-content-on-viz-6: var(--ed-theme-color-content-knockout);
+  --ed-theme-color-content-on-viz-7: var(--ed-theme-color-content-knockout);
+  --ed-theme-color-content-on-viz-8: var(--ed-theme-color-content-knockout);
+  --ed-theme-color-content-on-viz-9: var(--ed-theme-color-content-knockout);
+  --ed-theme-color-content-on-viz-10: var(--ed-theme-color-content-knockout);
+  --ed-theme-color-content-on-viz-11: var(--ed-color-neutral-white);
+  --ed-theme-color-content-on-viz-12: var(--ed-theme-color-content-knockout);
+  --ed-theme-color-border-viz-edge: var(--ed-theme-color-border-default);
+  --ed-theme-color-border-viz-reference: var(--ed-theme-color-border-strong);
+  --ed-theme-color-border-viz-leader: var(--ed-theme-color-border-viz-gridline);
+  --ed-theme-color-border-viz-positive: var(--ed-theme-color-border-utility-success);
+  --ed-theme-color-border-viz-negative: var(--ed-theme-color-border-utility-error);
+  --ed-theme-color-border-viz-neutral: var(--ed-theme-color-border-default);
+  --ed-theme-color-border-viz-axis: var(--ed-theme-color-border-default);
+  --ed-theme-color-border-viz-gridline: var(--ed-theme-color-border-subtle);
+  --ed-theme-color-border-viz-tick: var(--ed-theme-color-border-default);
   --ed-theme-color-border-default: var(--ed-color-brand-brown-700);
   --ed-theme-color-border-default-hover: var(--ed-color-neutral-500);
   --ed-theme-color-border-subtle: var(--ed-color-brand-cream-800);
@@ -279,15 +303,13 @@
   --ed-theme-color-border-utility-success: var(--ed-color-utility-green-700);
   --ed-theme-color-border-utility-info: var(--ed-color-utility-blue-700);
   --ed-theme-color-border-disabled: var(--ed-color-neutral-200);
-  --ed-theme-color-border-viz-axis: var(--ed-theme-color-border-default);
-  --ed-theme-color-border-viz-gridline: var(--ed-theme-color-border-subtle);
-  --ed-theme-color-border-viz-tick: var(--ed-theme-color-border-default);
   --ed-opacity-0: 0;
   --ed-opacity-40: 0.4;
   --ed-opacity-60: 0.6;
   --ed-opacity-100: 1;
   --ed-theme-opacity-disabled: var(--ed-opacity-60);
   --ed-theme-opacity-dragging: var(--ed-opacity-40);
+  --ed-theme-opacity-viz-ghost: var(--ed-opacity-40);
   --ed-sidebar-width: 18rem;
   --ed-spacing-0: 0rem;
   --ed-spacing-4: 0.25rem;
@@ -323,6 +345,9 @@
   --ed-z-index-500: 500;
   --ed-z-index-top: 99999;
   --ed-z-index-bottom: -100;
+  --ed-theme-background-texture-image: none;
+  --ed-theme-background-texture-size: auto;
+  --ed-theme-background-texture-blend-mode: normal;
   --ed-theme-layer-sticky: var(--ed-z-index-100);
   --ed-theme-layer-dropdown: var(--ed-z-index-200);
   --ed-theme-layer-drawer: var(--ed-z-index-300);
@@ -330,6 +355,9 @@
   --ed-theme-layer-toast: var(--ed-z-index-500);
   --ed-theme-size-measure: 68ch;
   --ed-theme-size-target-min: var(--ed-spacing-24);
+  --ed-theme-size-viz-point: 0.375rem;
+  --ed-theme-size-viz-point-active: 0.625rem;
+  --ed-theme-size-viz-callout: 1.5rem;
   --ed-theme-typography-viz-label-font-family: var(--ed-theme-typography-display-default-font-family);
   --ed-theme-typography-viz-label-font-weight: var(--ed-theme-typography-display-default-font-weight);
   --ed-theme-typography-viz-label-font-size: clamp(10cqi, calc(130cqi / var(--_label-length, 6)), 24cqi);
@@ -344,6 +372,13 @@
   --ed-theme-typography-display-fluid-text-transform: var(--ed-theme-typography-display-xl-text-transform);
   --ed-theme-typography-code-font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --ed-theme-typography-code-font-size: var(--ed-theme-typography-body-sm-font-size);
+  --ed-theme-typography-label-xs-font-family: var(--ed-theme-typography-label-sm-font-family);
+  --ed-theme-typography-label-xs-font-weight: var(--ed-theme-typography-label-sm-font-weight);
+  --ed-theme-typography-label-xs-font-size: var(--ed-typography-font-size-12);
+  --ed-theme-typography-label-xs-line-height: 1.33;
+  --ed-theme-typography-label-xs-letter-spacing: var(--ed-theme-typography-label-sm-letter-spacing);
+  --ed-theme-typography-label-xs-text-transform: var(--ed-theme-typography-label-sm-text-transform);
+  --ed-theme-typography-font-variation-display: normal;
   --ed-typography-font-family-league-gothic: League Gothic;
   --ed-typography-font-family-montserrat: Montserrat;
   --ed-typography-font-weight-400: 400;
@@ -574,14 +609,17 @@
   --ed-theme-typography-primary-nav-default-mobile-letter-spacing: var(--ed-typography-letter-spacing-0);
   --ed-theme-typography-primary-nav-default-mobile-text-transform: var(--ed-typography-text-transform-none);
   --ed-theme-typography-emphasis-font-weight: var(--ed-typography-font-weight-700);
-  --ed-animation-duration-15: 0.15s;
-  --ed-animation-duration-40: 0.4s;
-  --ed-animation-easing-default: ease;
-  --ed-theme-animation-fade-quick: var(--ed-animation-duration-15);
-  --ed-theme-animation-fade-long: var(--ed-animation-duration-40);
-  --ed-theme-animation-move-quick: var(--ed-animation-duration-15);
-  --ed-theme-animation-move-long: var(--ed-animation-duration-40);
-  --ed-theme-animation-ease: var(--ed-animation-easing-default);
+  --ed-border-width-1: 0.0625rem;
+  --ed-border-width-2: 0.125rem;
+  --ed-border-width-4: 0.25rem;
+  --ed-border-width-8: 0.5rem;
+  --ed-theme-border-width-viz-edge: var(--ed-border-width-2);
+  --ed-theme-border-width-viz-series: var(--ed-border-width-2);
+  --ed-theme-border-width-viz-leader: var(--ed-border-width-1);
+  --ed-theme-border-width-sm: var(--ed-border-width-1);
+  --ed-theme-border-width-md: var(--ed-border-width-2);
+  --ed-theme-border-width-lg: var(--ed-border-width-4);
+  --ed-theme-border-width-xl: var(--ed-border-width-8);
   --ed-border-radius-0: 0rem;
   --ed-border-radius-2: 0.125rem;
   --ed-border-radius-4: 0.25rem;
@@ -594,14 +632,30 @@
   --ed-theme-border-radius-md: var(--ed-border-radius-0);
   --ed-theme-border-radius-lg: var(--ed-border-radius-0);
   --ed-theme-border-radius-round: var(--ed-border-radius-full);
-  --ed-border-width-1: 0.0625rem;
-  --ed-border-width-2: 0.125rem;
-  --ed-border-width-4: 0.25rem;
-  --ed-border-width-8: 0.5rem;
-  --ed-theme-border-width-sm: var(--ed-border-width-1);
-  --ed-theme-border-width-md: var(--ed-border-width-2);
-  --ed-theme-border-width-lg: var(--ed-border-width-4);
-  --ed-theme-border-width-xl: var(--ed-border-width-8);
+  --ed-theme-viz-dash: 6 4;
+  --ed-theme-viz-dot: 0 5;
+  --ed-theme-animation-viz-draw: 0.6s;
+  --ed-theme-animation-viz-appear: var(--ed-theme-animation-fade-long);
+  --ed-theme-animation-viz-step: 0.6s;
+  --ed-theme-animation-viz-travel: 1.6s;
+  --ed-theme-animation-viz-march: 1s;
+  --ed-theme-animation-viz-pulse: 0.8s;
+  --ed-theme-animation-viz-morph: var(--ed-theme-animation-move-long);
+  --ed-theme-animation-viz-grow: 0.6s;
+  --ed-theme-animation-viz-point: var(--ed-theme-animation-fade-long);
+  --ed-theme-animation-viz-breathe: 4s;
+  --ed-animation-duration-15: 0.15s;
+  --ed-animation-duration-40: 0.4s;
+  --ed-animation-easing-default: ease;
+  --ed-animation-scale-40: 0.4;
+  --ed-animation-scale-98: 0.98;
+  --ed-theme-animation-scale-settle: var(--ed-animation-scale-98);
+  --ed-theme-animation-scale-grow: var(--ed-animation-scale-40);
+  --ed-theme-animation-fade-quick: var(--ed-animation-duration-15);
+  --ed-theme-animation-fade-long: var(--ed-animation-duration-40);
+  --ed-theme-animation-move-quick: var(--ed-animation-duration-15);
+  --ed-theme-animation-move-long: var(--ed-animation-duration-40);
+  --ed-theme-animation-ease: var(--ed-animation-easing-default);
   --ed-shadow-sm-x: 0rem;
   --ed-shadow-sm-y: 0.25rem;
   --ed-shadow-sm-blur: 0rem;
@@ -710,6 +764,11 @@
     #TYPOGRAPHY APPLICATIONS
 \*------------------------------------ */
 /**
+ * Label xs (#2807): the smallest label, for the dense `sm` tag. A core token —
+ * it inherits each theme's label-sm family, weight, tracking and case, and
+ * steps the size down to 12/16.
+ */
+/**
  * Fluid display (#2204): poster-scale type sized to its own column. The
  * font-size token is clamp(min, 15cqi, max), so the element using this mixin
  * must sit inside an inline-size container — ed-heading makes its own host one.
@@ -763,7 +822,10 @@ body {
   padding: 0;
   margin: 0;
   color: var(--ed-theme-color-content-default);
-  background: var(--ed-theme-color-background-default);
+  background-color: var(--ed-theme-color-background-default);
+  background-image: var(--ed-theme-background-texture-image, none);
+  background-size: var(--ed-theme-background-texture-size, auto);
+  background-blend-mode: var(--ed-theme-background-texture-blend-mode, normal);
 }
 /*------------------------------------*\
     #MEDIA
@@ -803,6 +865,31 @@ img {
  */
 /**
  * Visible focus outline for elements on a dark background
+ */
+/**
+ * Controls on a brand fill (#2260, #2124)
+ *
+ * A brand fill is where a call to action goes, and two of the controls people
+ * put there disappeared into it on bfw: the primary button is the brand colour
+ * itself (orange.700 on orange.800, 1.36:1), and links keep the page's link
+ * colours, knockout or not (#db7900 on orange.800, 1.78:1). `knockout` could
+ * not help: it only swaps the button's focus ring.
+ *
+ * Include this on the element that paints a brand fill. Custom properties
+ * inherit through the flat tree, so every button and link slotted inside picks
+ * up the re-pointed tokens with nothing for the consumer to set:
+ *
+ * 1) The primary button takes the PAGE's own colours — the page fill with the
+ *    page's text — so it stands out from the brand fill as the one object
+ *    on it in the page's colours. The contract holds the fill to 3:1 against
+ *    every brand fill (WCAG 1.4.11) and the label to AA on the fill (`default
+ *    text on page`). Hover and active keep the fill and draw the border in
+ *    the label colour: the page's own hover step is a lighter fill in dark
+ *    themes, and that one fell under 3:1 on brand (2.85:1 in bfw-dark).
+ * 2) Links read in `content-on-brand`, the colour the contract pairs with every
+ *    brand fill. Colour no longer tells a link from the copy around it here,
+ *    so the underline does that job (WCAG 1.4.1), as it already does in
+ *    `ed-text-passage`.
  */
 /**
  * Visually hidden from displays
@@ -1432,6 +1519,7 @@ img {
 \*------------------------------------ */
 .ed-u-theme-typography-display-xl {
   font-family: var(--ed-theme-typography-display-xl-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-display-xl-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-display-xl-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-display-xl-mobile-line-height) !important;
@@ -1441,6 +1529,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-display-xl {
     font-family: var(--ed-theme-typography-display-xl-tablet-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-display-xl-tablet-font-weight) !important;
     font-size: var(--ed-theme-typography-display-xl-tablet-font-size) !important;
     line-height: var(--ed-theme-typography-display-xl-tablet-line-height) !important;
@@ -1451,6 +1540,7 @@ img {
 @media all and (min-width: 75rem) {
   .ed-u-theme-typography-display-xl {
     font-family: var(--ed-theme-typography-display-xl-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-display-xl-font-weight) !important;
     font-size: var(--ed-theme-typography-display-xl-font-size) !important;
     line-height: var(--ed-theme-typography-display-xl-line-height) !important;
@@ -1460,6 +1550,7 @@ img {
 }
 .ed-u-theme-typography-display-lg {
   font-family: var(--ed-theme-typography-display-lg-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-display-lg-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-display-lg-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-display-lg-mobile-line-height) !important;
@@ -1469,6 +1560,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-display-lg {
     font-family: var(--ed-theme-typography-display-lg-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-display-lg-font-weight) !important;
     font-size: var(--ed-theme-typography-display-lg-font-size) !important;
     line-height: var(--ed-theme-typography-display-lg-line-height) !important;
@@ -1478,6 +1570,7 @@ img {
 }
 .ed-u-theme-typography-display-default {
   font-family: var(--ed-theme-typography-display-default-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-display-default-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-display-default-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-display-default-mobile-line-height) !important;
@@ -1487,6 +1580,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-display-default {
     font-family: var(--ed-theme-typography-display-default-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-display-default-font-weight) !important;
     font-size: var(--ed-theme-typography-display-default-font-size) !important;
     line-height: var(--ed-theme-typography-display-default-line-height) !important;
@@ -1496,6 +1590,7 @@ img {
 }
 .ed-u-theme-typography-headline-lg {
   font-family: var(--ed-theme-typography-headline-lg-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-headline-lg-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-headline-lg-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-headline-lg-mobile-line-height) !important;
@@ -1505,6 +1600,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-headline-lg {
     font-family: var(--ed-theme-typography-headline-lg-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-headline-lg-font-weight) !important;
     font-size: var(--ed-theme-typography-headline-lg-font-size) !important;
     line-height: var(--ed-theme-typography-headline-lg-line-height) !important;
@@ -1514,6 +1610,7 @@ img {
 }
 .ed-u-theme-typography-headline-default {
   font-family: var(--ed-theme-typography-headline-default-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-headline-default-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-headline-default-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-headline-default-mobile-line-height) !important;
@@ -1523,6 +1620,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-headline-default {
     font-family: var(--ed-theme-typography-headline-default-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-headline-default-font-weight) !important;
     font-size: var(--ed-theme-typography-headline-default-font-size) !important;
     line-height: var(--ed-theme-typography-headline-default-line-height) !important;
@@ -1532,6 +1630,7 @@ img {
 }
 .ed-u-theme-typography-headline-sm {
   font-family: var(--ed-theme-typography-headline-sm-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-headline-sm-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-headline-sm-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-headline-sm-mobile-line-height) !important;
@@ -1541,6 +1640,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-headline-sm {
     font-family: var(--ed-theme-typography-headline-sm-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-headline-sm-font-weight) !important;
     font-size: var(--ed-theme-typography-headline-sm-font-size) !important;
     line-height: var(--ed-theme-typography-headline-sm-line-height) !important;
@@ -1550,6 +1650,7 @@ img {
 }
 .ed-u-theme-typography-title-lg {
   font-family: var(--ed-theme-typography-title-lg-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-title-lg-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-title-lg-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-title-lg-mobile-line-height) !important;
@@ -1559,6 +1660,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-title-lg {
     font-family: var(--ed-theme-typography-title-lg-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-title-lg-font-weight) !important;
     font-size: var(--ed-theme-typography-title-lg-font-size) !important;
     line-height: var(--ed-theme-typography-title-lg-line-height) !important;
@@ -1568,6 +1670,7 @@ img {
 }
 .ed-u-theme-typography-title-default {
   font-family: var(--ed-theme-typography-title-default-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-title-default-font-weight) !important;
   font-size: var(--ed-theme-typography-title-default-font-size) !important;
   line-height: var(--ed-theme-typography-title-default-line-height) !important;
@@ -1576,6 +1679,7 @@ img {
 }
 .ed-u-theme-typography-title-sm {
   font-family: var(--ed-theme-typography-title-sm-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-title-sm-font-weight) !important;
   font-size: var(--ed-theme-typography-title-sm-font-size) !important;
   line-height: var(--ed-theme-typography-title-sm-line-height) !important;
@@ -1605,6 +1709,14 @@ img {
   line-height: var(--ed-theme-typography-label-sm-line-height) !important;
   letter-spacing: var(--ed-theme-typography-label-sm-letter-spacing) !important;
   text-transform: var(--ed-theme-typography-label-sm-text-transform) !important;
+}
+.ed-u-theme-typography-label-xs {
+  font-family: var(--ed-theme-typography-label-xs-font-family) !important;
+  font-weight: var(--ed-theme-typography-label-xs-font-weight) !important;
+  font-size: var(--ed-theme-typography-label-xs-font-size) !important;
+  line-height: var(--ed-theme-typography-label-xs-line-height) !important;
+  letter-spacing: var(--ed-theme-typography-label-xs-letter-spacing) !important;
+  text-transform: var(--ed-theme-typography-label-xs-text-transform) !important;
 }
 .ed-u-theme-typography-body-lg {
   font-family: var(--ed-theme-typography-body-lg-font-family) !important;
@@ -1732,6 +1844,7 @@ h6 {
 }
 h1 {
   font-family: var(--ed-theme-typography-display-default-mobile-font-family);
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
   font-weight: var(--ed-theme-typography-display-default-mobile-font-weight);
   font-size: var(--ed-theme-typography-display-default-mobile-font-size);
   line-height: var(--ed-theme-typography-display-default-mobile-line-height);
@@ -1741,6 +1854,7 @@ h1 {
 @media all and (min-width: 48rem) {
   h1 {
     font-family: var(--ed-theme-typography-display-default-font-family);
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
     font-weight: var(--ed-theme-typography-display-default-font-weight);
     font-size: var(--ed-theme-typography-display-default-font-size);
     line-height: var(--ed-theme-typography-display-default-line-height);
@@ -1750,6 +1864,7 @@ h1 {
 }
 h2 {
   font-family: var(--ed-theme-typography-headline-lg-mobile-font-family);
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
   font-weight: var(--ed-theme-typography-headline-lg-mobile-font-weight);
   font-size: var(--ed-theme-typography-headline-lg-mobile-font-size);
   line-height: var(--ed-theme-typography-headline-lg-mobile-line-height);
@@ -1759,6 +1874,7 @@ h2 {
 @media all and (min-width: 48rem) {
   h2 {
     font-family: var(--ed-theme-typography-headline-lg-font-family);
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
     font-weight: var(--ed-theme-typography-headline-lg-font-weight);
     font-size: var(--ed-theme-typography-headline-lg-font-size);
     line-height: var(--ed-theme-typography-headline-lg-line-height);
@@ -1768,6 +1884,7 @@ h2 {
 }
 h3 {
   font-family: var(--ed-theme-typography-headline-default-mobile-font-family);
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
   font-weight: var(--ed-theme-typography-headline-default-mobile-font-weight);
   font-size: var(--ed-theme-typography-headline-default-mobile-font-size);
   line-height: var(--ed-theme-typography-headline-default-mobile-line-height);
@@ -1777,6 +1894,7 @@ h3 {
 @media all and (min-width: 48rem) {
   h3 {
     font-family: var(--ed-theme-typography-headline-default-font-family);
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
     font-weight: var(--ed-theme-typography-headline-default-font-weight);
     font-size: var(--ed-theme-typography-headline-default-font-size);
     line-height: var(--ed-theme-typography-headline-default-line-height);

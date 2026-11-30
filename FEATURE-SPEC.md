@@ -5,8 +5,18 @@ branch: feature/33-rails-visual-sibling
 owners:
   - Brad Frost
   - Ian Frost
-last_updated: 2026-11-25
+last_updated: 2026-11-30
 amendments:
+  - date: 2026-11-30
+    author: Brad Frost
+    summary: |
+      Asked in the project thread: "everything that we've been exploring needs
+      to be reverted back to the version where it's just the cards." Items 1-3
+      of the 2026-11-25 amendment (presentation view, eddie-diagrams-style
+      pipeline, beat-by-beat builds) are withdrawn; the lab returns to its
+      2026-10-28 cards-only state. Item 4 stands: the lab is the lesson at
+      /demos/keep-ai-on-the-rails/. Eddie moves to 0.81.0 so the diagram can be
+      rebuilt gradually with ed-diagram and Eddie's viz language (docs/DIAGRAMS.md).
   - date: 2026-11-25
     author: Brad Frost
     summary: |
