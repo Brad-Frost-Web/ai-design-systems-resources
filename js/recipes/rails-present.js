@@ -108,10 +108,8 @@ export class RailsPresent {
 		this.world.append(this.list, this.svg);
 		this.scroll.append(this.world);
 		const legend = this.lab.querySelector("[data-present-legend]");
-		legend.items = [
-			...this.config.categories.map(c => ({ label: c.label, variant: c.variant, shape: c.shape })),
-			{ label: "Flow", line: "real" },
-		];
+		// The cards name their own actor (Human, AI agent…), so the key carries lines only.
+		legend.items = [{ label: "Flow", line: "real" }];
 	}
 
 	/**
@@ -332,9 +330,9 @@ export class RailsPresent {
 	}
 
 	/**
-	 * Connectors in the Eddie section: each package points at the eddie-brain
-	 * file that indexes it (package → file), so the brain reads as built from
-	 * the packages. Directed, one colour, clipped to the section as it scrolls.
+	 * Connectors in the Eddie section: each eddie-brain file points down at the
+	 * packages it indexes (file → package), so lines run from the steps down
+	 * through the layers. Directed, one colour, clipped to the section as it scrolls.
 	 */
 	drawWires() {
 		if (!this.wireSvg) return;
@@ -378,8 +376,9 @@ export class RailsPresent {
 				const y2 = to.bottom - area.top;
 				const mid = (y1 + y2) / 2;
 				const g = svgEl("g", { class: "ed-r-rails-present__wire" });
-				g.append(svgEl("path", { d: `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${y2 + 12}` }));
-				g.append(svgEl("path", { d: "M0,0 L-12,-6 L-12,6 Z", transform: `translate(${x2} ${y2}) rotate(-90)`, class: "ed-r-rails-present__arrowhead" }));
+				// Down the layers: from the brain's file into the package it indexes.
+				g.append(svgEl("path", { d: `M${x2},${y2} C${x2},${mid} ${x1},${mid} ${x1},${y1 - 12}` }));
+				g.append(svgEl("path", { d: "M0,0 L-12,-6 L-12,6 Z", transform: `translate(${x1} ${y1}) rotate(90)`, class: "ed-r-rails-present__arrowhead" }));
 				layer.append(g);
 			}
 		}
@@ -406,10 +405,16 @@ export class RailsPresent {
 				const x1 = r.left + r.width / 2 - area.left, y1 = (above ? r.bottom : r.top) - area.top;
 				const x2 = Math.min(Math.max(c.left + c.width / 2, frame.left), frame.right) - area.left;
 				const y2 = Math.min(Math.max(above ? c.top : c.bottom, frame.top), frame.bottom) - area.top;
-				const g = svgEl("g", { class: `ed-r-rails-present__leader${animate && !reduced() ? " is-drawing" : ""}` });
-				g.append(svgEl("path", { d: `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}`, pathLength: "1" }));
-				g.append(svgEl("circle", { cx: x2, cy: y2, r: "4", class: "ed-r-rails-present__leader-end" }));
+				// The line leaves the step and runs out into the layer it draws on,
+				// its arrowhead riding the tip into the item.
+				const drawIn = animate && !reduced();
+				const g = svgEl("g", { class: `ed-r-rails-present__leader${drawIn ? " is-drawing is-riding" : ""}` });
+				const end = above ? y1 + 12 : y1 - 12, mid = (y2 + end) / 2;
+				const line = svgEl("path", { d: `M${x2},${y2} C${x2},${mid} ${x1},${mid} ${x1},${end}`, pathLength: "1" });
+				const head = svgEl("path", { d: "M0,0 L-12,-6 L-12,6 Z", transform: `translate(${x1} ${y1}) rotate(${above ? -90 : 90})`, class: "ed-r-rails-present__leader-end" });
+				g.append(svgEl("circle", { cx: x2, cy: y2, r: "4", class: "ed-r-rails-present__leader-end" }), line, head);
 				this.leaderSvg.append(g);
+				if (drawIn) this.ride(line, head);
 			}
 		}
 	}

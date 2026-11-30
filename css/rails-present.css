@@ -97,7 +97,8 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__connector { display: none; }
 
 /* Colour = category: a band across the top of each card, named in the key. */
-.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li > article { border-block-start: calc(var(--ed-theme-border-width-lg) * 3) solid var(--_cat); }
+/* Cards are Eddie's shadowed cards; the step in focus lifts to the bold shadow and pulses (grows, then settles). */
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li > article { box-shadow: var(--ed-theme-box-shadow-md); transition: box-shadow var(--ed-theme-animation-viz-step) ease-in-out; }
 .ed-r-rails-lab[data-presenting] li[data-category="human"] { --_cat: var(--ed-theme-color-background-viz-1); }
 .ed-r-rails-lab[data-presenting] li[data-category="ai"] { --_cat: var(--ed-theme-color-background-viz-2); }
 .ed-r-rails-lab[data-presenting] li[data-category="check"] { --_cat: var(--ed-theme-color-background-viz-3); }
@@ -106,8 +107,9 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 
 /* Card states. Off-stage cards keep their place, so nothing jumps when they arrive. */
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="off"] { visibility: hidden; }
-.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="new"] > article { animation: ed-r-rails-appear var(--ed-theme-animation-viz-appear) ease-out both; outline: var(--ed-theme-border-width-lg) solid var(--_cat); outline-offset: var(--ed-theme-border-width-lg); }
-.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="changed"] > article { animation: ed-r-rails-pulse var(--ed-theme-animation-viz-pulse) ease-out 2; outline: var(--ed-theme-border-width-lg) solid var(--_cat); outline-offset: var(--ed-theme-border-width-lg); }
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li:is([data-stage="new"], [data-stage="changed"]) > article { box-shadow: var(--ed-theme-box-shadow-bold); }
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="new"] > article { animation: ed-r-rails-appear var(--ed-theme-animation-viz-appear) ease-out both, ed-r-rails-pulse var(--ed-theme-animation-viz-pulse) ease-in-out var(--ed-theme-animation-viz-appear) 1; }
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="changed"] > article { animation: ed-r-rails-pulse var(--ed-theme-animation-viz-pulse) ease-in-out 2; }
 
 /* Lines: one edge colour and width, directed; leaders quieter than edges. */
 .ed-r-rails-present__lines { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: visible; pointer-events: none; }
@@ -140,7 +142,7 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 @keyframes ed-r-rails-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ed-r-rails-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes ed-r-rails-appear { from { opacity: 0; transform: translateY(var(--ed-theme-spacing-flow)); } to { opacity: 1; transform: none; } }
-@keyframes ed-r-rails-pulse { 0% { outline-offset: var(--ed-theme-border-width-lg); } 50% { outline-offset: var(--ed-theme-spacing-inline); } 100% { outline-offset: var(--ed-theme-border-width-lg); } }
+@keyframes ed-r-rails-pulse { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
 @keyframes ed-r-rails-travel { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 
 /* Reduced motion: every motion shows its end state. Nothing is lost. */
