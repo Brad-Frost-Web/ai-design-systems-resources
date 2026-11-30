@@ -14,7 +14,7 @@ import { beatsFor, onStage, clampBeat, stepFrom } from "./rails-present-beats.mj
  * with Previous/Next; nothing autoplays.
  */
 const SVG = "http://www.w3.org/2000/svg";
-const LOOP = 88; // headroom above the cards for the loop arcs, in stage units
+const LOOP = 24; // headroom above the cards, in stage units
 const PAD = 48; // breathing room around the camera's subject
 
 const svgEl = (name, attrs = {}) => {
@@ -481,19 +481,6 @@ export class RailsPresent {
 			const d = `M${a.x + a.w},${y} L${b.x - 12},${y}`;
 			flow.push(d);
 			addPath(`edge:${key}`, d, "ed-r-rails-present__edge", "", null, [b.x, y, 0]);
-		}
-		// The feedback loop: a curved edge from the end back to the start of the pipeline.
-		for (let i = 1; i < live.length; i++) {
-			const card = live[i];
-			if (card.key !== "feedback" || !card.loop) continue;
-			const back = live.find(c => c.key === "s1") || live[0];
-			const a = boxes.get(card.key), b = boxes.get(back.key);
-			const y = listTop;
-			const x1 = a.x + a.w / 2, x2 = b.x + b.w / 2;
-			const lift = Math.min(LOOP * 0.7, 40 + Math.abs(x1 - x2) * 0.08);
-			const d = `M${x1},${y} C${x1},${y - lift} ${x2},${y - lift} ${x2},${y - 12}`;
-			const label = this.config.loops.feedback;
-			addPath(`loop:${card.key}>${back.key}`, d, "ed-r-rails-present__edge ed-r-rails-present__edge--loop", label, [(x1 + x2) / 2, y - lift * 0.75 - 8], [x2, y, 90]);
 		}
 		// Travel: on the run beat, a dot rides each edge in order. Stops after one lap (2.2.2).
 		if (beat.kind === "run" && !reduced()) {
