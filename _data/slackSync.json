@@ -11,7 +11,7 @@
     "messages": 9,
     "links": 2
   },
-  "pendingReview": 15,
+  "pendingReview": 16,
   "engine": "owned-slack-api",
   "note": "Complete source capture; publication excludes existing lessons and links requiring review."
 }
