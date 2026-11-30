@@ -215,7 +215,8 @@ export class RailsPresent {
 
 	applyToggles() {
 		this.toggles.forEach((t, i) => {
-			const open = this.expanded.has(i);
+			// A concept the focused step uses opens on its own, so the line points at its words.
+			const open = this.expanded.has(i) || (t.item.matches(".ed-r-rails-lab__concept") && t.item.hasAttribute("data-connected"));
 			t.descriptions.forEach(d => d && (d.hidden = !open));
 			t.button.setAttribute("aria-expanded", String(open));
 			t.item.toggleAttribute("data-open", open);

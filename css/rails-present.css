@@ -30,17 +30,23 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
  * The lab's own bands: AI dev concepts above the pipeline; the Eddie layer and
  * bfw-process below it. Names always show; each description shows on click. */
 /* Scaled down as a whole (shadow DOM included) so the stage keeps the room. */
-.ed-r-rails-present__layer { --_zoom: 0.72; zoom: var(--_zoom); display: flex; gap: var(--ed-theme-spacing-inline); align-items: stretch; min-height: 0; max-block-size: calc(34vh / var(--_zoom)); overflow-y: auto; }
+.ed-r-rails-present__layer { --_zoom: 0.72; zoom: var(--_zoom); display: flex; gap: var(--ed-theme-spacing-inline); align-items: stretch; min-height: 0; max-block-size: calc(38vh / var(--_zoom)); overflow-y: auto; }
 .ed-r-rails-present__layer:empty { display: none; }
 @media (min-height: 56rem) { .ed-r-rails-present__layer { --_zoom: 0.88; } }
 .ed-r-rails-present__layer > ed-band { flex: 1 1 0; min-width: 0; --ed-band-padding-block: var(--ed-theme-spacing-inline); }
-.ed-r-rails-present__layer > ed-band[variant="knockout"] { flex-grow: 2; }
 .ed-r-rails-present__layer ed-layout-container { --ed-layout-container-padding-inline: var(--ed-theme-spacing-inline); }
 .ed-r-rails-present__layer .ed-r-rails-lab__rail { gap: var(--ed-theme-spacing-inline); }
 .ed-r-rails-present__layer--top .ed-r-rails-lab__rail { flex-direction: row; align-items: flex-start; }
 .ed-r-rails-present__layer--top .ed-r-rails-lab__rail > ed-heading { flex: 0 0 calc(var(--ed-theme-spacing-flow) * 9); padding-block-start: var(--ed-theme-spacing-inline); }
-.ed-r-rails-present__layer .ed-r-rails-lab__concepts { flex: 1; flex-wrap: nowrap; gap: var(--ed-theme-spacing-inline); }
-.ed-r-rails-present__layer .ed-r-rails-lab__concepts > * { flex: 1 1 0; }
+/* Concepts: fixed-width cards, centred, spaced like the boxes below; each opens in place. */
+.ed-r-rails-present__layer .ed-r-rails-lab__concepts { flex: 1; flex-wrap: nowrap; justify-content: center; align-items: flex-start; gap: var(--ed-theme-spacing-flow); }
+.ed-r-rails-present__layer .ed-r-rails-lab__concepts > * { flex: 0 1 calc(var(--ed-theme-spacing-flow) * 17); min-width: 0; }
+/* The stacking order, top to bottom: the Eddie layer, then bfw-process beneath it. */
+.ed-r-rails-present__layer--bottom { flex-direction: column; gap: 0; }
+.ed-r-rails-present__layer--bottom > ed-band { flex: none; }
+.ed-r-rails-present__layer--bottom > ed-band[data-piece="cfg-process"] .ed-r-rails-lab__rail { display: grid; grid-template-columns: minmax(8rem, 22rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--ed-theme-spacing-flow); align-items: start; text-align: start; }
+.ed-r-rails-present__layer--bottom > ed-band[data-piece="cfg-process"] .ed-r-rails-lab__rail > :not(.ed-r-rails-lab__phases) { grid-column: 1; justify-self: start; text-align: start; }
+.ed-r-rails-present__layer--bottom > ed-band[data-piece="cfg-process"] .ed-r-rails-lab__phases { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(8, minmax(0, 1fr)); }
 /* The Eddie layer: eddie-brain on its own line, the packages below it, wired together. */
 .ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail { gap: var(--ed-theme-spacing-inline); }
 .ed-r-rails-present__layer .ed-r-rails-lab__brain-intro { text-align: start; }
@@ -59,7 +65,6 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-present__layer [data-present-row] > :not(.ed-r-rails-lab__packages) { grid-column: 1; text-align: start; }
 .ed-r-rails-present__layer [data-present-row] > .ed-r-rails-lab__packages { grid-column: 2; grid-row: 1 / span 2; justify-content: center; }
 .ed-r-rails-present__layer [data-present-row] > ed-accordion[hidden] { display: none; }
-.ed-r-rails-present__layer .ed-r-rails-lab__concept[data-open] { flex-grow: 2; }
 .ed-r-rails-present__layer .ed-r-rails-lab__phases { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: 0; }
 
 /* The show/hide control is the item's own name. */
