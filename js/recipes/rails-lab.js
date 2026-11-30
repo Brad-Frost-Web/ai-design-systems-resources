@@ -5,7 +5,6 @@ import "@brad-frost-web/eddie-web-components/components/accordion/accordion.js";
 import "@brad-frost-web/eddie-web-components/components/accordion-panel/accordion-panel.js";
 import "@brad-frost-web/eddie-web-components/components/cluster/cluster.js";
 import { clampRung, rungFromSearch, pieceState, isShown, rungForKey } from "./rails-stage-state.mjs";
-import { applyCardCopy, renumberCards, PROMPT_INTERVAL_MS } from "./rails-cards.mjs";
 
 /** Product-local teaching diagram; all application chrome is Eddie. */
 class RailsLab extends HTMLElement {
@@ -41,8 +40,6 @@ class RailsLab extends HTMLElement {
 		});
 		on(window, "popstate", () => this.readURL());
 		on(document, "keydown", e => {
-			// The presentation view owns the keyboard while it is open.
-			if (document.querySelector("dialog[open]")) return;
 			if (e.key === "Escape") { this.promptPaused = true; this.renderPrompt(); return; }
 			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 			if (e.composedPath().some(el => el instanceof Element && el.matches("input,select,textarea,[contenteditable=true],[data-pipeline-scroll]"))) return;
@@ -86,7 +83,7 @@ class RailsLab extends HTMLElement {
 			prompt.setAttribute("aria-hidden", String(index !== this.promptIndex));
 		});
 		if (!this.promptPaused && !document.hidden && this.isConnected) {
-			this.promptTimer = setTimeout(() => this.advancePrompt(), PROMPT_INTERVAL_MS);
+			this.promptTimer = setTimeout(() => this.advancePrompt(), 4500);
 		}
 	}
 
@@ -101,6 +98,7 @@ class RailsLab extends HTMLElement {
 	writeURL() {
 		const url = new URL(location.href);
 		url.searchParams.delete("future");
+		url.searchParams.delete("present");
 		url.searchParams.set("rung", this.rung);
 		for (const key of ["descriptions"]) {
 			if (this[key]) url.searchParams.set(key, "1"); else url.searchParams.delete(key);
@@ -130,8 +128,13 @@ class RailsLab extends HTMLElement {
 		this.all("[data-piece-group]").forEach(group => {
 			group.hidden = ![...group.querySelectorAll("[data-piece]")].some(piece => !piece.hidden);
 		});
-		applyCardCopy(this, { review: step.dataset.review, resultTitle: step.dataset.resultTitle, resultCaption: step.dataset.resultCaption, generation: step.dataset.generation });
-		renumberCards(this);
+		this.one("[data-review-copy]").textContent = step.dataset.review;
+		this.one("[data-output-title]").textContent = step.dataset.resultTitle;
+		this.one("[data-output-caption]").textContent = step.dataset.resultCaption;
+		this.one("[data-generation-copy]").textContent = step.dataset.generation;
+		this.all(".ed-r-rails-lab__pipeline > li").filter(el => !el.hidden)
+			.flatMap(el => [...el.querySelectorAll("[data-process-number]")])
+			.forEach((badge, index) => badge.textContent = index + 1);
 		this.all("[data-station-reference]").forEach(reference => {
 			reference.textContent = this.one(`[data-piece="${reference.dataset.stationReference}"] [data-process-number]`).textContent;
 		});
