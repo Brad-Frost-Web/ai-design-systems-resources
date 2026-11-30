@@ -116,6 +116,7 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-present__edge path { stroke: var(--ed-theme-color-border-viz-edge); stroke-width: var(--ed-theme-border-width-viz-edge); }
 .ed-r-rails-present__edge .ed-r-rails-present__arrowhead { fill: var(--ed-theme-color-border-viz-edge); stroke: none; }
 .ed-r-rails-present__leader path { stroke: var(--ed-theme-color-border-viz-leader); stroke-width: calc(var(--ed-theme-border-width-viz-leader) * 2); }
+.ed-r-rails-present__leader path.ed-r-rails-present__leader-end { fill: var(--ed-theme-color-border-viz-leader); stroke: var(--ed-theme-color-border-viz-leader); stroke-width: var(--ed-theme-border-width-viz-leader); stroke-linejoin: round; }
 .ed-r-rails-present__edge-label {
 	font-family: var(--ed-theme-typography-body-default-font-family); font-size: var(--ed-theme-typography-meta-sm-font-size); font-style: italic;
 	fill: var(--ed-theme-color-content-viz-label);
