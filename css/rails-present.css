@@ -48,7 +48,17 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-present__layer .ed-r-rails-lab__packages { gap: var(--ed-theme-spacing-inline); }
 .ed-r-rails-present__layer .ed-r-rails-lab__packages > * { flex: 0 1 auto; }
 .ed-r-rails-present__layer .ed-r-rails-lab__package { padding: var(--ed-theme-border-width-lg) var(--ed-theme-spacing-inline); border: var(--ed-theme-border-width-sm) solid var(--ed-theme-color-border-knockout); border-radius: var(--ed-border-radius-4); }
-.ed-r-rails-present__layer .ed-r-rails-lab__package[data-open] { flex-basis: 100%; }
+/* An open box grows in place, like the concepts above: wider, with its description inside. */
+.ed-r-rails-present__layer .ed-r-rails-lab__packages { align-items: flex-start; }
+.ed-r-rails-present__layer .ed-r-rails-lab__package[data-open] { min-inline-size: calc(var(--ed-theme-spacing-flow) * 11); }
+.ed-r-rails-present__layer .ed-r-rails-lab__package > ed-text-passage { contain: inline-size; }
+/* Each Eddie row: its name and description left-aligned on the left, its boxes centred on the right. */
+.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail { align-items: stretch; text-align: start; }
+.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail > ed-heading { text-align: start; }
+.ed-r-rails-present__layer [data-present-row] { display: grid; grid-template-columns: minmax(8rem, 22rem) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; column-gap: var(--ed-theme-spacing-flow); row-gap: var(--ed-theme-border-width-lg); padding-block: var(--ed-theme-spacing-inline); border-block-start: var(--ed-theme-border-width-sm) solid var(--ed-theme-color-border-knockout); }
+.ed-r-rails-present__layer [data-present-row] > :not(.ed-r-rails-lab__packages) { grid-column: 1; text-align: start; }
+.ed-r-rails-present__layer [data-present-row] > .ed-r-rails-lab__packages { grid-column: 2; grid-row: 1 / span 2; justify-content: center; }
+.ed-r-rails-present__layer [data-present-row] > ed-accordion[hidden] { display: none; }
 .ed-r-rails-present__layer .ed-r-rails-lab__concept[data-open] { flex-grow: 2; }
 .ed-r-rails-present__layer .ed-r-rails-lab__phases { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: 0; }
 
@@ -78,8 +88,10 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 	/* The camera's frame fades at its sides, so a neighbouring step reads as "more this way", not as cut off. */
 	mask-image: linear-gradient(to right, transparent, black var(--ed-theme-spacing-section), black calc(100% - var(--ed-theme-spacing-section)), transparent); }
 .ed-r-rails-present__world { position: absolute; inset-block-start: 0; inset-inline-start: 0; transform-origin: 0 0; transition: transform var(--ed-theme-animation-viz-step) ease-in-out; }
+.ed-r-rails-lab[data-beat="run"] .ed-r-rails-present__world { transition-duration: calc(var(--ed-theme-animation-viz-step) * 3); }
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline { width: max-content; gap: calc(var(--ed-theme-spacing-flow) * 3); }
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li { flex: 0 0 calc(var(--ed-theme-spacing-flow) * 20); }
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > [data-present-cycle] { margin-inline-start: calc(var(--ed-theme-spacing-flow) * 2); }
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > .ed-r-rails-lab__station--steel { flex-basis: calc(var(--ed-theme-spacing-flow) * 32); }
 /* The lab's arrow icons give way to drawn edges. */
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__connector { display: none; }
@@ -115,6 +127,12 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 /* Travel: flow is happening now. One lap, then still. */
 .ed-r-rails-present__traveller { fill: var(--ed-theme-color-border-viz-edge); offset-rotate: 0deg; animation: ed-r-rails-travel var(--ed-theme-animation-viz-travel) ease-in-out both; opacity: 0; }
 
+/* The key: Eddie's legend, plus the recycle (two arcs, one each way) until ed-viz-legend carries it. */
+.ed-r-rails-present__key { display: flex; align-items: flex-end; gap: var(--ed-theme-spacing-field); flex-wrap: wrap; }
+.ed-r-rails-present__cycle-key { display: inline-flex; align-items: center; gap: var(--ed-theme-spacing-inline); font-family: var(--ed-theme-typography-body-sm-font-family); font-size: var(--ed-theme-typography-body-sm-font-size); line-height: var(--ed-theme-typography-body-sm-line-height); color: var(--ed-theme-color-content-default); }
+.ed-r-rails-present__cycle-key svg { inline-size: 2em; block-size: 1.25em; }
+.ed-r-rails-present__cycle-key path:nth-child(odd) { fill: none; stroke: var(--ed-theme-color-border-viz-edge); stroke-width: var(--ed-theme-border-width-md); }
+.ed-r-rails-present__cycle-key path:nth-child(even) { fill: var(--ed-theme-color-border-viz-edge); }
 .ed-r-rails-present__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--ed-theme-spacing-flow); flex-wrap: wrap; }
 .ed-r-rails-present__controls { display: flex; align-items: center; gap: var(--ed-theme-spacing-inline); }
 .ed-r-rails-present__count { font-family: var(--ed-theme-typography-code-font-family); font-size: var(--ed-theme-typography-meta-sm-font-size); color: var(--ed-theme-color-content-subtle); margin-inline-end: var(--ed-theme-spacing-inline); }

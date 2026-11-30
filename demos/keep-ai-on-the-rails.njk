@@ -113,7 +113,10 @@ eddie-template: none — product-local horizontal teaching diagram, layout direc
 		</ol>
 		</div>
 	<div class="ed-r-rails-present__footer" data-present-chrome hidden>
-		<ed-viz-legend class="ed-r-rails-present__legend" heading="Key" data-present-legend></ed-viz-legend>
+		<div class="ed-r-rails-present__key">
+			<ed-viz-legend class="ed-r-rails-present__legend" heading="Key" data-present-legend></ed-viz-legend>
+			<span class="ed-r-rails-present__cycle-key"><svg viewBox="0 0 32 20" aria-hidden="true" focusable="false"><path d="M3,7 C9,1 23,1 27,6"/><path d="M29,7 L22,6 L26,1 Z"/><path d="M29,13 C23,19 9,19 5,14"/><path d="M3,13 L10,14 L6,19 Z"/></svg>{{ railsPresent.loops.revise }}</span>
+		</div>
 		<div class="ed-r-rails-present__controls" role="group" aria-label="Presentation controls">
 			<span class="ed-r-rails-present__count" data-present-count></span>
 			<ed-button variant="secondary" size="sm" iconName="arrow-left" iconPosition="before" text="Previous" data-present-prev aria-keyshortcuts="ArrowLeft"></ed-button>

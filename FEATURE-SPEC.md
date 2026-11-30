@@ -10,6 +10,16 @@ amendments:
   - date: 2026-11-30
     author: Brad Frost
     summary: |
+      Asked in the project thread, with a sketch: "Kill the connector between
+      the card and the eddie-brain repo", replace the noisy "Revise and check
+      again" loops with "a recycle type bi-directional arrow" (here first, then
+      proposed for Eddie), eddie-brain on its own line with descriptions
+      left-aligned and boxes centred, boxes that "open up in place", and "lose
+      the left-to-right pan" on the run beat for one smooth zoom out. Steps
+      lead only to the brain's files; the files are wired to the packages.
+  - date: 2026-11-30
+    author: Brad Frost
+    summary: |
       Asked in the project thread: "The dots shouldn't be dots. All of these
       things have descriptions that I want to be able to show/hide on click.
       ... AI dev/concepts, the eddie layer, and bfw-process layers should each

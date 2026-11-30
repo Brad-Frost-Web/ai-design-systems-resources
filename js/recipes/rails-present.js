@@ -34,11 +34,14 @@ export class RailsPresent {
 			const key = li.dataset.piece || "entry";
 			li.dataset.presentKey = key;
 			li.dataset.category = this.config.categoryOf[key] || "ai";
+			const loop = !!li.querySelector('.ed-r-rails-lab__connector ed-icon[name="refresh-cw"]');
+			// A step that sends work back gets room before it for the recycle.
+			if (loop && key !== "feedback") li.dataset.presentCycle = "";
 			return {
 				key, li,
 				in: li.dataset.in === undefined ? 0 : Number(li.dataset.in),
 				out: li.dataset.out === undefined ? undefined : Number(li.dataset.out),
-				loop: !!li.querySelector('.ed-r-rails-lab__connector ed-icon[name="refresh-cw"]'),
+				loop,
 				uses: (li.dataset.uses || "").split(" ").filter(Boolean),
 				title: li.querySelector("ed-heading")?.textContent.trim() || "",
 			};
@@ -130,9 +133,21 @@ export class RailsPresent {
 		this.leaderSvg = svgEl("svg", { class: "ed-r-rails-present__leaders", "aria-hidden": "true" });
 		this.wireSvg = svgEl("svg", { class: "ed-r-rails-present__wires", "aria-hidden": "true" });
 		this.scroll.parentElement.append(this.wireSvg, this.leaderSvg);
-		// Show the packages while presenting, so the connectors have both ends.
-		this.accordionPanels = [...this.layerBottom.querySelectorAll("ed-accordion-panel")].map(panel => [panel, panel.isActive]);
-		this.accordionPanels.forEach(([panel]) => { panel.isActive = true; });
+		// Lift the packages out of their accordion while presenting, so the Eddie
+		// layer reads as two matching rows (name and description on the left,
+		// boxes centred on the right) and the connectors have both ends.
+		this.lifted = [];
+		for (const accordion of this.layerBottom.querySelectorAll("ed-accordion")) {
+			const panel = accordion.querySelector("ed-accordion-panel");
+			if (!panel) continue;
+			const parts = [...panel.children];
+			const homes = parts.map(part => { const mark = document.createComment("rails-lifted"); part.before(mark); return [mark, part]; });
+			accordion.before(...parts);
+			accordion.hidden = true;
+			accordion.parentElement.dataset.presentRow = "";
+			this.lifted.push({ accordion, homes });
+		}
+		this.layerBottom.querySelectorAll(".ed-r-rails-lab__brain-intro").forEach(el => { el.parentElement.dataset.presentRow = ""; });
 		this.onLayerScroll = () => this.redrawOverlays();
 		[this.layerTop, this.layerBottom].forEach(layer => layer.addEventListener("scroll", this.onLayerScroll, { passive: true }));
 
@@ -175,8 +190,12 @@ export class RailsPresent {
 		for (const [mark, band] of this.homes || []) { mark.replaceWith(band); }
 		this.homes = [];
 		this.lab.querySelectorAll("[data-connected], [data-stage]").forEach(el => { el.removeAttribute("data-connected"); el.removeAttribute("data-stage"); });
-		(this.accordionPanels || []).forEach(([panel, was]) => { panel.isActive = was; });
-		this.accordionPanels = [];
+		for (const { accordion, homes } of this.lifted || []) {
+			homes.forEach(([mark, part]) => mark.replaceWith(part));
+			accordion.hidden = false;
+		}
+		this.lifted = [];
+		this.lab.querySelectorAll("[data-present-row]").forEach(el => el.removeAttribute("data-present-row"));
 		this.layerTop?.remove(); this.layerBottom?.remove(); this.leaderSvg?.remove(); this.wireSvg?.remove();
 	}
 
@@ -326,8 +345,15 @@ export class RailsPresent {
 		const defs = svgEl("defs");
 		const clipPath = svgEl("clipPath", { id: "ed-r-rails-present-wire-clip" });
 		clipPath.append(svgEl("rect", { x: clip.left - area.left, y: clip.top - area.top, width: clip.width, height: clip.height }));
-		defs.append(clipPath);
-		const layer = svgEl("g", { "clip-path": "url(#ed-r-rails-present-wire-clip)" });
+		// An open box's description is never crossed by a line: mask the boxes out.
+		const mask = svgEl("mask", { id: "ed-r-rails-present-wire-mask", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: area.width, height: area.height });
+		mask.append(svgEl("rect", { x: 0, y: 0, width: area.width, height: area.height, fill: "white" }));
+		for (const open of this.layerBottom.querySelectorAll(".ed-r-rails-lab__package[data-open]")) {
+			const r = open.getBoundingClientRect();
+			mask.append(svgEl("rect", { x: r.left - area.left, y: r.top - area.top, width: r.width, height: r.height, fill: "black" }));
+		}
+		defs.append(clipPath, mask);
+		const layer = svgEl("g", { "clip-path": "url(#ed-r-rails-present-wire-clip)", mask: "url(#ed-r-rails-present-wire-mask)" });
 		this.wireSvg.append(defs, layer);
 		const rects = new Map();
 		const find = id => rects.has(id) ? rects.get(id) : rects.set(id, measure(id)).get(id);
@@ -371,11 +397,11 @@ export class RailsPresent {
 		this.drawWires();
 		for (const card of this.cards.filter(c => focusKeys.includes(c.key) && !c.li.hidden)) {
 			const c = card.li.getBoundingClientRect();
-			// Packages reach the step through the brain files they're wired to, so leaders stop at the brain.
-			for (const el of this.sectionItems().filter(el => el.hasAttribute("data-connected") && !(el.closest("ed-accordion") && (this.config.wires && Object.values(this.config.wires).flat().includes(el.dataset.piece))))) {
-				let r = el.getBoundingClientRect();
-				// A package tucked inside the closed accordion: point at the accordion instead.
-				if (!r.width) { const host = el.closest("ed-accordion"); if (!host) continue; r = host.getBoundingClientRect(); }
+			// A step reaches Eddie through the brain's files; the files are wired to
+			// the packages they index, so no leader runs from a step to a package.
+			for (const el of this.sectionItems().filter(el => el.hasAttribute("data-connected") && !el.dataset.piece.startsWith("pkg-"))) {
+				const r = el.getBoundingClientRect();
+				if (!r.width) continue;
 				const above = r.bottom <= frame.top + 1;
 				const x1 = r.left + r.width / 2 - area.left, y1 = (above ? r.bottom : r.top) - area.top;
 				const x2 = Math.min(Math.max(c.left + c.width / 2, frame.left), frame.right) - area.left;
@@ -417,26 +443,40 @@ export class RailsPresent {
 			return g;
 		};
 		// Forward edges between consecutive cards on stage: one colour, directed, orthogonal.
+		// A step that sends work back for revision gets a recycle instead: two
+		// arcs between the pair, one each way, so the back-and-forth reads as a
+		// cycle without a label.
 		const flow = [];
+		const angleAt = (cx, cy, x, y) => Math.atan2(y - cy, x - cx) * 180 / Math.PI;
 		for (let i = 1; i < live.length; i++) {
 			const a = boxes.get(live[i - 1].key), b = boxes.get(live[i].key);
 			const y = Math.min(midY(live[i - 1].key), midY(live[i].key));
+			const key = `${live[i - 1].key}>${live[i].key}`;
+			if (live[i].loop && live[i].key !== "feedback") {
+				const x1 = a.x + a.w + 4, x2 = b.x - 4, gap = x2 - x1;
+				const bulge = Math.max(18, gap * 0.4), spread = 6, inset = gap * 0.15;
+				const over = `M${x1},${y - spread} C${x1 + inset},${y - bulge} ${x2 - inset},${y - bulge} ${x2 - 10},${y - spread - 3}`;
+				const back = `M${x2},${y + spread} C${x2 - inset},${y + bulge} ${x1 + inset},${y + bulge} ${x1 + 10},${y + spread + 3}`;
+				flow.push(over);
+				addPath(`edge:${key}`, over, "ed-r-rails-present__edge ed-r-rails-present__edge--cycle", "", null, [x2, y - spread, angleAt(x2 - inset, y - bulge, x2, y - spread)]);
+				addPath(`cycle:${key}`, back, "ed-r-rails-present__edge ed-r-rails-present__edge--cycle", "", null, [x1, y + spread, angleAt(x1 + inset, y + bulge, x1, y + spread)]);
+				continue;
+			}
 			const d = `M${a.x + a.w},${y} L${b.x - 12},${y}`;
 			flow.push(d);
-			addPath(`edge:${live[i - 1].key}>${live[i].key}`, d, "ed-r-rails-present__edge", "", null, [b.x, y, 0]);
+			addPath(`edge:${key}`, d, "ed-r-rails-present__edge", "", null, [b.x, y, 0]);
 		}
-		// Loops: a curved edge back to the previous step ("revise and check again"),
-		// and the feedback loop back to the start of the pipeline.
+		// The feedback loop: a curved edge from the end back to the start of the pipeline.
 		for (let i = 1; i < live.length; i++) {
 			const card = live[i];
-			if (!card.loop) continue;
-			const back = card.key === "feedback" ? live.find(c => c.key === "s1") || live[0] : live[i - 1];
+			if (card.key !== "feedback" || !card.loop) continue;
+			const back = live.find(c => c.key === "s1") || live[0];
 			const a = boxes.get(card.key), b = boxes.get(back.key);
 			const y = listTop;
 			const x1 = a.x + a.w / 2, x2 = b.x + b.w / 2;
 			const lift = Math.min(LOOP * 0.7, 40 + Math.abs(x1 - x2) * 0.08);
 			const d = `M${x1},${y} C${x1},${y - lift} ${x2},${y - lift} ${x2},${y - 12}`;
-			const label = card.key === "feedback" ? this.config.loops.feedback : this.config.loops.revise;
+			const label = this.config.loops.feedback;
 			addPath(`loop:${card.key}>${back.key}`, d, "ed-r-rails-present__edge ed-r-rails-present__edge--loop", label, [(x1 + x2) / 2, y - lift * 0.75 - 8], [x2, y, 90]);
 		}
 		// Travel: on the run beat, a dot rides each edge in order. Stops after one lap (2.2.2).
@@ -519,19 +559,7 @@ export class RailsPresent {
 		this.tour?.cancel();
 		this.tour = null;
 		this.world.style.transform = end;
-		// See it run: on a long pipeline the camera rides along with the flow at a
-		// readable size, then pulls back to the whole picture. Under five seconds (2.2.2).
-		if (beat.kind === "run" && animate && !reduced() && live.length > 4) {
-			const windows = [];
-			for (let i = 0; i + 3 <= live.length; i += 2) windows.push(fit(...span(live.slice(i, i + 3))));
-			windows.push(fit(...span(live.slice(-3))));
-			this.tourMs = Math.min(4500, windows.length * 700);
-			this.world.style.transition = "none";
-			this.tour = this.world.animate([...windows.map(transform => ({ transform })), { transform: end }], { duration: this.tourMs + 900, easing: "ease-in-out" });
-			const world = this.world;
-			this.tour.finished.then(() => { world.style.transition = ""; }, () => { world.style.transition = ""; });
-		} else {
-			this.tourMs = 0;
-		}
+		// See it run: one smooth pull back from the last close-up to the whole picture.
+		this.tourMs = 0;
 	}
 }
