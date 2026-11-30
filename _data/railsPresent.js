@@ -16,10 +16,19 @@ const categories = [
 	{ id: "result", label: "Resulting UI", variant: "viz-7", shape: "box" },
 ];
 
+// Which eddie-brain files index which Eddie packages: drawn as directed
+// connectors, package → file, in the Eddie section while presenting.
+const wires = {
+	"brain-components": ["pkg-web-components", "pkg-recipes", "pkg-pages", "pkg-charts"],
+	"brain-tokens": ["pkg-design-tokens"],
+	"brain-recipes": ["pkg-recipes"],
+	"brain-activity": ["pkg-reporter"],
+};
+
 // Edge words are verbs; the loop label reuses the lab's own icon title.
 const loops = { revise: "Revise and check again", feedback: "Feedback loop" };
 
 const categoryOf = { entry: "human", specification: "human", generate: "ai", "output-preview": "result", "output-final": "result", feedback: "system" };
 for (const station of lab.stations) categoryOf[station.id] = station.kind;
 
-module.exports = { categories, loops, categoryOf, levels: lab.rungs.map(rung => ({ title: rung.title, adds: rung.adds })) };
+module.exports = { categories, wires, loops, categoryOf, levels: lab.rungs.map(rung => ({ title: rung.title, adds: rung.adds })) };

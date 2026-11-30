@@ -86,6 +86,7 @@ export class RailsPresent {
 		this.world = null;
 		this.lab.removeEventListener("click", this.onClick, true);
 		clearTimeout(this.leaderTimer);
+		cancelAnimationFrame(this.overlayFrame);
 		this.teardownLayers();
 		this.lab.querySelector("[data-present-live]").textContent = "";
 		if (document.fullscreenElement) document.exitFullscreen?.();
@@ -127,7 +128,13 @@ export class RailsPresent {
 		this.scroll.before(this.layerTop);
 		this.scroll.after(this.layerBottom);
 		this.leaderSvg = svgEl("svg", { class: "ed-r-rails-present__leaders", "aria-hidden": "true" });
-		this.scroll.parentElement.append(this.leaderSvg);
+		this.wireSvg = svgEl("svg", { class: "ed-r-rails-present__wires", "aria-hidden": "true" });
+		this.scroll.parentElement.append(this.wireSvg, this.leaderSvg);
+		// Show the packages while presenting, so the connectors have both ends.
+		this.accordionPanels = [...this.layerBottom.querySelectorAll("ed-accordion-panel")].map(panel => [panel, panel.isActive]);
+		this.accordionPanels.forEach(([panel]) => { panel.isActive = true; });
+		this.onLayerScroll = () => this.redrawOverlays();
+		[this.layerTop, this.layerBottom].forEach(layer => layer.addEventListener("scroll", this.onLayerScroll, { passive: true }));
 
 		// Every item with a description: its name becomes the control that shows or hides it.
 		this.toggles = [];
@@ -168,7 +175,9 @@ export class RailsPresent {
 		for (const [mark, band] of this.homes || []) { mark.replaceWith(band); }
 		this.homes = [];
 		this.lab.querySelectorAll("[data-connected], [data-stage]").forEach(el => { el.removeAttribute("data-connected"); el.removeAttribute("data-stage"); });
-		this.layerTop?.remove(); this.layerBottom?.remove(); this.leaderSvg?.remove();
+		(this.accordionPanels || []).forEach(([panel, was]) => { panel.isActive = was; });
+		this.accordionPanels = [];
+		this.layerTop?.remove(); this.layerBottom?.remove(); this.leaderSvg?.remove(); this.wireSvg?.remove();
 	}
 
 	/** Show or hide one item's description; the lab's own "all descriptions" toggle stays a lab-view thing. */
@@ -196,6 +205,7 @@ export class RailsPresent {
 			t.button.setAttribute("aria-expanded", String(open));
 			t.item.toggleAttribute("data-open", open);
 		});
+		this.redrawOverlays();
 	}
 
 	go(rung, beat) {
@@ -295,6 +305,60 @@ export class RailsPresent {
 		this.leaderTimer = setTimeout(() => this.drawLeaders(animate), (this.tour ? this.tourMs + 900 : 0) + settle);
 	}
 
+	/** Lines that sit over the sections move with them: redraw on the next frame. */
+	redrawOverlays() {
+		if (!this.active) return;
+		cancelAnimationFrame(this.overlayFrame);
+		this.overlayFrame = requestAnimationFrame(() => { this.drawWires(); if (this.leaderSvg?.childElementCount) this.drawLeaders(false); });
+	}
+
+	/**
+	 * Connectors in the Eddie section: each package points at the eddie-brain
+	 * file that indexes it (package → file), so the brain reads as built from
+	 * the packages. Directed, one colour, clipped to the section as it scrolls.
+	 */
+	drawWires() {
+		if (!this.wireSvg) return;
+		const area = this.scroll.parentElement.getBoundingClientRect();
+		const clip = this.layerBottom.getBoundingClientRect();
+		this.wireSvg.setAttribute("viewBox", `0 0 ${area.width} ${area.height}`);
+		this.wireSvg.replaceChildren();
+		const defs = svgEl("defs");
+		const clipPath = svgEl("clipPath", { id: "ed-r-rails-present-wire-clip" });
+		clipPath.append(svgEl("rect", { x: clip.left - area.left, y: clip.top - area.top, width: clip.width, height: clip.height }));
+		defs.append(clipPath);
+		const layer = svgEl("g", { "clip-path": "url(#ed-r-rails-present-wire-clip)" });
+		this.wireSvg.append(defs, layer);
+		const rects = new Map();
+		const find = id => rects.has(id) ? rects.get(id) : rects.set(id, measure(id)).get(id);
+		const measure = id => {
+			const el = this.layerBottom.querySelector(`[data-piece="${id}"]`);
+			if (!el || el.hidden) return null;
+			const r = el.getBoundingClientRect();
+			return r.width ? r : null;
+		};
+		// Spread each end along its chip's edge, in left-to-right order, so lines don't pile onto one point.
+		const pairs = Object.entries(this.config.wires || {}).flatMap(([file, pkgs]) => pkgs.map(pkg => [find(file), find(pkg)]))
+			.filter(([to, from]) => to && from);
+		const slot = (rect, others) => {
+			const sorted = others.slice().sort((a, b) => a.left - b.left);
+			return r => rect.left + rect.width * (sorted.indexOf(r) + 1) / (sorted.length + 1) - area.left;
+		};
+		for (const [to, from] of pairs) {
+			{
+				const x1 = slot(from, pairs.filter(([, f]) => f === from).map(([t]) => t))(to);
+				const y1 = from.top - area.top;
+				const x2 = slot(to, pairs.filter(([t]) => t === to).map(([, f]) => f))(from);
+				const y2 = to.bottom - area.top;
+				const mid = (y1 + y2) / 2;
+				const g = svgEl("g", { class: "ed-r-rails-present__wire" });
+				g.append(svgEl("path", { d: `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${y2 + 12}` }));
+				g.append(svgEl("path", { d: "M0,0 L-12,-6 L-12,6 Z", transform: `translate(${x2} ${y2}) rotate(-90)`, class: "ed-r-rails-present__arrowhead" }));
+				layer.append(g);
+			}
+		}
+	}
+
 	/** Quiet leaders from each connected section item to the focused step that uses it. */
 	drawLeaders(animate) {
 		if (!this.active) return;
@@ -304,9 +368,11 @@ export class RailsPresent {
 		const frame = this.scroll.getBoundingClientRect();
 		this.leaderSvg.setAttribute("viewBox", `0 0 ${area.width} ${area.height}`);
 		this.leaderSvg.replaceChildren();
+		this.drawWires();
 		for (const card of this.cards.filter(c => focusKeys.includes(c.key) && !c.li.hidden)) {
 			const c = card.li.getBoundingClientRect();
-			for (const el of this.sectionItems().filter(el => el.hasAttribute("data-connected"))) {
+			// Packages reach the step through the brain files they're wired to, so leaders stop at the brain.
+			for (const el of this.sectionItems().filter(el => el.hasAttribute("data-connected") && !(el.closest("ed-accordion") && (this.config.wires && Object.values(this.config.wires).flat().includes(el.dataset.piece))))) {
 				let r = el.getBoundingClientRect();
 				// A package tucked inside the closed accordion: point at the accordion instead.
 				if (!r.width) { const host = el.closest("ed-accordion"); if (!host) continue; r = host.getBoundingClientRect(); }

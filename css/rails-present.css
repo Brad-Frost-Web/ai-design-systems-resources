@@ -41,10 +41,10 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-present__layer--top .ed-r-rails-lab__rail > ed-heading { flex: 0 0 calc(var(--ed-theme-spacing-flow) * 9); padding-block-start: var(--ed-theme-spacing-inline); }
 .ed-r-rails-present__layer .ed-r-rails-lab__concepts { flex: 1; flex-wrap: nowrap; gap: var(--ed-theme-spacing-inline); }
 .ed-r-rails-present__layer .ed-r-rails-lab__concepts > * { flex: 1 1 0; }
-/* The Eddie layer: the brain and the packages side by side. */
-.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail > ed-heading + .ed-r-rails-lab__rail { flex: 1; }
-.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail:has(> ed-heading + .ed-r-rails-lab__rail) { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
-.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail:has(> ed-heading + .ed-r-rails-lab__rail) > ed-heading { grid-column: 1 / -1; }
+/* The Eddie layer: eddie-brain on its own line, the packages below it, wired together. */
+.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail { gap: var(--ed-theme-spacing-inline); }
+.ed-r-rails-present__layer .ed-r-rails-lab__brain-intro { text-align: start; }
+.ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__packages { gap: var(--ed-theme-spacing-flow); }
 .ed-r-rails-present__layer .ed-r-rails-lab__packages { gap: var(--ed-theme-spacing-inline); }
 .ed-r-rails-present__layer .ed-r-rails-lab__packages > * { flex: 0 1 auto; }
 .ed-r-rails-present__layer .ed-r-rails-lab__package { padding: var(--ed-theme-border-width-lg) var(--ed-theme-spacing-inline); border: var(--ed-theme-border-width-sm) solid var(--ed-theme-color-border-knockout); border-radius: var(--ed-border-radius-4); }
@@ -68,6 +68,9 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-present__layer ed-band[variant="knockout"] [data-connected], .ed-r-rails-present__layer ed-band[variant="knockout"] [data-stage="new"] { outline-color: currentColor; }
 
 /* Leaders: quieter than edges, from a section item to the step that uses it. */
+.ed-r-rails-present__wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.ed-r-rails-present__wire path { fill: none; stroke: var(--ed-theme-color-border-knockout); stroke-width: var(--ed-theme-border-width-viz-edge); }
+.ed-r-rails-present__wire .ed-r-rails-present__arrowhead { fill: var(--ed-theme-color-border-knockout); stroke: none; }
 .ed-r-rails-present__leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
 .ed-r-rails-present__leader-end { fill: var(--ed-theme-color-border-viz-leader); }
 

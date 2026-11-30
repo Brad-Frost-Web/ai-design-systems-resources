@@ -59,7 +59,13 @@ test("spread keeps nodes apart and in order", () => {
 });
 
 test("the presentation adds no copy: it names card categories and loops only", () => {
-	assert.deepEqual(Object.keys(present).sort(), ["categories", "categoryOf", "levels", "loops"]);
+	assert.deepEqual(Object.keys(present).sort(), ["categories", "categoryOf", "levels", "loops", "wires"]);
+	// Every connector joins a real eddie-brain file to real Eddie packages.
+	const files = new Set(lab.files.map(f => f.id)), packages = new Set(lab.packages.map(p => p.id));
+	for (const [file, pkgs] of Object.entries(present.wires)) {
+		assert.ok(files.has(file), file);
+		for (const pkg of pkgs) assert.ok(packages.has(pkg), pkg);
+	}
 	// Colour means category, and every category is named in words for the key.
 	for (const c of present.categories) assert.match(c.variant, /^viz-\d+$/);
 	assert.ok(present.categories.every(c => c.label.length > 0));
