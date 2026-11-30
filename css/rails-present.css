@@ -23,14 +23,9 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__canvas {
 	position: fixed; z-index: 21; inset-block-start: var(--ed-r-rails-present-top, 0); inset-block-end: 0; inset-inline: 0;
-	display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--ed-theme-spacing-inline);
+	display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--ed-theme-spacing-inline);
 	padding: var(--ed-theme-spacing-flow) var(--ed-theme-spacing-section) var(--ed-theme-spacing-inline);
 }
-
-.ed-r-rails-present__header { display: flex; flex-direction: column; align-items: center; gap: var(--ed-theme-border-width-lg); text-align: center; }
-.ed-r-rails-present__header p { margin: 0; }
-.ed-r-rails-present__eyebrow { font-family: var(--ed-theme-typography-code-font-family); font-size: var(--ed-theme-typography-meta-sm-font-size); text-transform: uppercase; color: var(--ed-theme-color-content-subtle); }
-.ed-r-rails-present__adds { color: var(--ed-theme-color-content-subtle); }
 
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline-scroll { position: relative; overflow: hidden; padding: 0; outline: none;
 	/* The camera's frame fades at its sides, so a neighbouring step reads as "more this way", not as cut off. */

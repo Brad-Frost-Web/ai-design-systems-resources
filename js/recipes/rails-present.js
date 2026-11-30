@@ -141,9 +141,6 @@ export class RailsPresent {
 		const stage = new Set(onStage(this.rung, this.beat, this.items));
 		const level = this.config.levels[this.rung];
 		const q = sel => this.lab.querySelector(sel);
-		q("[data-present-eyebrow]").textContent = `Level ${this.rung + 1} of ${this.lastRung + 1}`;
-		q("[data-present-title]").textContent = level.title;
-		q("[data-present-adds]").textContent = level.adds;
 		q("[data-present-count]").textContent = `${this.beat + 1} / ${beats.length}`;
 		const atStart = this.rung === 0 && this.beat === 0;
 		const atEnd = this.rung === this.lastRung && this.beat === beats.length - 1;
