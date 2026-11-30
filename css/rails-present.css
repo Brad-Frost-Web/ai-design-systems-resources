@@ -105,9 +105,10 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 	fill: var(--ed-theme-color-content-viz-label);
 	paint-order: stroke; stroke: var(--ed-theme-color-background-default); stroke-width: calc(var(--ed-theme-border-width-lg) * 2);
 }
-/* Draw: connection and order. The line draws in, then its arrowhead appears. */
-.is-drawing path { stroke-dasharray: 1; animation: ed-r-rails-draw var(--ed-theme-animation-viz-draw) ease-out both; }
-.is-drawing .ed-r-rails-present__arrowhead, .is-drawing text, .is-drawing circle { animation: ed-r-rails-fade var(--ed-theme-animation-viz-appear) ease-out both; animation-delay: var(--ed-theme-animation-viz-draw); stroke-dasharray: none; }
+/* Draw: connection and order. The line draws in with its arrowhead riding the tip
+ * (script-driven on .is-riding); labels and leader ends fade in after. */
+.is-drawing:not(.is-riding) > path:first-child { stroke-dasharray: 1; animation: ed-r-rails-draw var(--ed-theme-animation-viz-draw) ease-out both; }
+.is-drawing text, .is-drawing circle { animation: ed-r-rails-fade var(--ed-theme-animation-viz-appear) ease-out both; animation-delay: var(--ed-theme-animation-viz-draw); stroke-dasharray: none; }
 /* Travel: flow is happening now. One lap, then still. */
 .ed-r-rails-present__traveller { fill: var(--ed-theme-color-border-viz-edge); offset-rotate: 0deg; animation: ed-r-rails-travel var(--ed-theme-animation-viz-travel) ease-in-out both; opacity: 0; }
 

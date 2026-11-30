@@ -329,12 +329,17 @@ export class RailsPresent {
 		const fresh = new Set();
 		const addPath = (key, d, cls, label, labelAt, tip) => {
 			const isNew = animate && !this.drawn.has(key) && !reduced();
-			const g = svgEl("g", { class: `${cls}${isNew ? " is-drawing" : ""}` });
-			g.append(svgEl("path", { d, pathLength: "1" }));
+			// A directed edge draws in by script so its arrowhead can ride the tip;
+			// anything else (labels) uses the CSS draw class.
+			const g = svgEl("g", { class: `${cls}${isNew ? " is-drawing" : ""}${isNew && tip ? " is-riding" : ""}` });
+			const line = svgEl("path", { d, pathLength: "1" });
+			g.append(line);
 			// The arrowhead: closed, the edge's colour, at the target, pointing the way the line arrives.
 			if (tip) {
 				const [x, y, angle] = tip;
-				g.append(svgEl("path", { d: "M0,0 L-12,-6 L-12,6 Z", transform: `translate(${x} ${y}) rotate(${angle})`, class: "ed-r-rails-present__arrowhead" }));
+				const head = svgEl("path", { d: "M0,0 L-12,-6 L-12,6 Z", transform: `translate(${x} ${y}) rotate(${angle})`, class: "ed-r-rails-present__arrowhead" });
+				g.append(head);
+				if (isNew) this.ride(line, head);
 			}
 			if (label) {
 				const text = svgEl("text", { x: labelAt[0], y: labelAt[1], "text-anchor": "middle", class: "ed-r-rails-present__edge-label" });
@@ -380,6 +385,43 @@ export class RailsPresent {
 		}
 		// Remember what's drawn so only genuinely new lines draw in next time.
 		this.drawn = new Set([...fresh].filter(key => !key.startsWith("leader:")));
+	}
+
+	/**
+	 * Draw: the line grows from source to target and the arrowhead rides its tip
+	 * the whole way, so direction reads from the first frame (DIAGRAMS.md,
+	 * "Arrows mean direction"; the same motion ed-diagram uses).
+	 */
+	ride(line, head) {
+		const rest = head.getAttribute("transform");
+		const token = getComputedStyle(this.lab).getPropertyValue("--ed-theme-animation-viz-draw").trim();
+		const duration = (parseFloat(token) * (token.endsWith("ms") ? 1 : 1000)) || 600;
+		const length = line.getTotalLength();
+		const lead = 12; // the line stops short of the target by the arrowhead's length
+		const start = performance.now();
+		line.style.strokeDasharray = "1";
+		line.style.strokeDashoffset = "1";
+		const frame = now => {
+			if (!line.isConnected) return;
+			const t = Math.min(1, (now - start) / duration);
+			const eased = 1 - (1 - t) ** 3;
+			line.style.strokeDashoffset = String(1 - eased);
+			if (t < 1) {
+				const at = line.getPointAtLength(length * eased);
+				const ahead = line.getPointAtLength(Math.min(length, length * eased + 1));
+				const back = line.getPointAtLength(Math.max(0, length * eased - 1));
+				const [dx, dy] = eased < 1 && length * eased + 1 <= length ? [ahead.x - at.x, ahead.y - at.y] : [at.x - back.x, at.y - back.y];
+				const n = Math.hypot(dx, dy) || 1;
+				const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+				head.setAttribute("transform", `translate(${at.x + dx / n * lead} ${at.y + dy / n * lead}) rotate(${angle})`);
+				requestAnimationFrame(frame);
+			} else {
+				head.setAttribute("transform", rest);
+				line.style.removeProperty("stroke-dasharray");
+				line.style.removeProperty("stroke-dashoffset");
+			}
+		};
+		requestAnimationFrame(frame);
 	}
 
 	camera(live, boxes, listTop, listH, animate) {
