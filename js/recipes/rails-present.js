@@ -35,8 +35,6 @@ export class RailsPresent {
 			li.dataset.presentKey = key;
 			li.dataset.category = this.config.categoryOf[key] || "ai";
 			const loop = !!li.querySelector('.ed-r-rails-lab__connector ed-icon[name="refresh-cw"]');
-			// A step that sends work back gets room before it for the recycle.
-			if (loop && key !== "feedback") li.dataset.presentCycle = "";
 			return {
 				key, li,
 				in: li.dataset.in === undefined ? 0 : Number(li.dataset.in),
@@ -457,19 +455,23 @@ export class RailsPresent {
 			const y = Math.min(midY(live[i - 1].key), midY(live[i].key));
 			const key = `${live[i - 1].key}>${live[i].key}`;
 			if (live[i].loop && live[i].key !== "feedback") {
-				// Each arc runs from one card's edge to the other's, its arrowhead's tip
-				// on the target edge and the line stopping at the arrowhead's base.
-				const x1 = a.x + a.w + 4, x2 = b.x - 4, gap = x2 - x1;
-				const bulge = Math.max(18, gap * 0.5), spread = 6, inset = gap * 0.3;
-				const arc = (sx, sy, tx, ty, cy) => {
-					const dir = Math.sign(tx - sx);
-					const c1 = [sx + dir * inset, cy], c2 = [tx - dir * inset, cy];
-					const ux = tx - c2[0], uy = ty - c2[1], n = Math.hypot(ux, uy) || 1;
-					const ex = tx - ux / n * 12, ey = ty - uy / n * 12;
-					return [`M${sx},${sy} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${ex},${ey}`, [tx, ty, Math.atan2(uy, ux) * 180 / Math.PI]];
+				// Two mirror-image circular arcs in the ordinary gap: each runs from one
+				// card's edge to the other's, its arrowhead's tip on the target edge and
+				// the line stopping at the arrowhead's base.
+				const x1 = a.x + a.w + 4, x2 = b.x - 4, chord = x2 - x1;
+				const sag = chord * 0.32, spread = 5;
+				const r = (chord * chord / 4 + sag * sag) / (2 * sag);
+				const arc = (sx, sy, tx, ty, up) => {
+					const cx = (sx + tx) / 2, cy = sy + (up ? 1 : -1) * (r - sag);
+					const a0 = Math.atan2(sy - cy, sx - cx), a1 = Math.atan2(ty - cy, tx - cx);
+					const sweep = Math.sign(Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)));
+					const ae = a1 - sweep * (12 / r);
+					const ex = cx + r * Math.cos(ae), ey = cy + r * Math.sin(ae);
+					const angle = Math.atan2(ty - ey, tx - ex) * 180 / Math.PI; // along the arrowhead's own chord, so it sits on the curve
+					return [`M${sx},${sy} A${r},${r} 0 0 ${sweep > 0 ? 1 : 0} ${ex},${ey}`, [tx, ty, angle]];
 				};
-				const [over, overTip] = arc(x1, y - spread, x2, y - spread, y - bulge);
-				const [back, backTip] = arc(x2, y + spread, x1, y + spread, y + bulge);
+				const [over, overTip] = arc(x1, y - spread, x2, y - spread, true);
+				const [back, backTip] = arc(x2, y + spread, x1, y + spread, false);
 				flow.push(over);
 				addPath(`edge:${key}`, over, "ed-r-rails-present__edge ed-r-rails-present__edge--cycle", "", null, overTip);
 				addPath(`cycle:${key}`, back, "ed-r-rails-present__edge ed-r-rails-present__edge--cycle", "", null, backTip);

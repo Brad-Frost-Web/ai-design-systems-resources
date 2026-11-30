@@ -91,7 +91,6 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-lab[data-beat="run"] .ed-r-rails-present__world { transition-duration: calc(var(--ed-theme-animation-viz-step) * 3); }
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline { width: max-content; gap: calc(var(--ed-theme-spacing-flow) * 3); }
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li { flex: 0 0 calc(var(--ed-theme-spacing-flow) * 20); }
-.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > [data-present-cycle] { margin-inline-start: calc(var(--ed-theme-spacing-flow) * 2); }
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > .ed-r-rails-lab__station--steel { flex-basis: calc(var(--ed-theme-spacing-flow) * 32); }
 /* The lab's arrow icons give way to drawn edges. */
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__connector { display: none; }
