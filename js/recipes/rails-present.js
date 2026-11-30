@@ -447,19 +447,27 @@ export class RailsPresent {
 		// arcs between the pair, one each way, so the back-and-forth reads as a
 		// cycle without a label.
 		const flow = [];
-		const angleAt = (cx, cy, x, y) => Math.atan2(y - cy, x - cx) * 180 / Math.PI;
 		for (let i = 1; i < live.length; i++) {
 			const a = boxes.get(live[i - 1].key), b = boxes.get(live[i].key);
 			const y = Math.min(midY(live[i - 1].key), midY(live[i].key));
 			const key = `${live[i - 1].key}>${live[i].key}`;
 			if (live[i].loop && live[i].key !== "feedback") {
+				// Each arc runs from one card's edge to the other's, its arrowhead's tip
+				// on the target edge and the line stopping at the arrowhead's base.
 				const x1 = a.x + a.w + 4, x2 = b.x - 4, gap = x2 - x1;
-				const bulge = Math.max(18, gap * 0.4), spread = 6, inset = gap * 0.15;
-				const over = `M${x1},${y - spread} C${x1 + inset},${y - bulge} ${x2 - inset},${y - bulge} ${x2 - 10},${y - spread - 3}`;
-				const back = `M${x2},${y + spread} C${x2 - inset},${y + bulge} ${x1 + inset},${y + bulge} ${x1 + 10},${y + spread + 3}`;
+				const bulge = Math.max(18, gap * 0.5), spread = 6, inset = gap * 0.3;
+				const arc = (sx, sy, tx, ty, cy) => {
+					const dir = Math.sign(tx - sx);
+					const c1 = [sx + dir * inset, cy], c2 = [tx - dir * inset, cy];
+					const ux = tx - c2[0], uy = ty - c2[1], n = Math.hypot(ux, uy) || 1;
+					const ex = tx - ux / n * 12, ey = ty - uy / n * 12;
+					return [`M${sx},${sy} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${ex},${ey}`, [tx, ty, Math.atan2(uy, ux) * 180 / Math.PI]];
+				};
+				const [over, overTip] = arc(x1, y - spread, x2, y - spread, y - bulge);
+				const [back, backTip] = arc(x2, y + spread, x1, y + spread, y + bulge);
 				flow.push(over);
-				addPath(`edge:${key}`, over, "ed-r-rails-present__edge ed-r-rails-present__edge--cycle", "", null, [x2, y - spread, angleAt(x2 - inset, y - bulge, x2, y - spread)]);
-				addPath(`cycle:${key}`, back, "ed-r-rails-present__edge ed-r-rails-present__edge--cycle", "", null, [x1, y + spread, angleAt(x1 + inset, y + bulge, x1, y + spread)]);
+				addPath(`edge:${key}`, over, "ed-r-rails-present__edge ed-r-rails-present__edge--cycle", "", null, overTip);
+				addPath(`cycle:${key}`, back, "ed-r-rails-present__edge ed-r-rails-present__edge--cycle", "", null, backTip);
 				continue;
 			}
 			const d = `M${a.x + a.w},${y} L${b.x - 12},${y}`;
