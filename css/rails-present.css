@@ -107,8 +107,8 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 /* Card states. Off-stage cards keep their place, so nothing jumps when they arrive. */
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="off"] { visibility: hidden; }
 .ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li:is([data-stage="new"], [data-stage="changed"]) > article { box-shadow: var(--ed-theme-box-shadow-bold); }
-.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="new"] > article { animation: ed-r-rails-appear var(--ed-theme-animation-viz-appear) ease-out both, ed-r-rails-pulse var(--ed-theme-animation-viz-pulse) ease-in-out var(--ed-theme-animation-viz-appear) 1; }
-.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="changed"] > article { animation: ed-r-rails-pulse var(--ed-theme-animation-viz-pulse) ease-in-out 2; }
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="new"] > article { animation: ed-r-rails-appear var(--ed-theme-animation-viz-appear) ease-out both, ed-r-rails-pulse calc(var(--ed-theme-animation-viz-pulse) * 1.5) ease-out var(--ed-theme-animation-viz-appear) 2; }
+.ed-r-rails-lab[data-presenting] .ed-r-rails-lab__pipeline > li[data-stage="changed"] > article { animation: ed-r-rails-pulse calc(var(--ed-theme-animation-viz-pulse) * 1.5) ease-out 2; }
 
 /* Lines: one edge colour and width, directed; leaders quieter than edges. */
 .ed-r-rails-present__lines { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: visible; pointer-events: none; }
@@ -141,7 +141,11 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 @keyframes ed-r-rails-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ed-r-rails-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes ed-r-rails-appear { from { opacity: 0; transform: translateY(var(--ed-theme-spacing-flow)); } to { opacity: 1; transform: none; } }
-@keyframes ed-r-rails-pulse { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
+/* Pulse ("this one changed", DIAGRAMS.md): a radar ring in the step's category colour radiates off the card and fades. Plays twice, never loops. */
+@keyframes ed-r-rails-pulse {
+	0% { box-shadow: var(--ed-theme-box-shadow-bold), 0 0 0 0 color-mix(in srgb, var(--_cat) 70%, transparent); }
+	100% { box-shadow: var(--ed-theme-box-shadow-bold), 0 0 0 var(--ed-theme-spacing-flow) color-mix(in srgb, var(--_cat) 0%, transparent); }
+}
 @keyframes ed-r-rails-travel { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 
 /* Reduced motion: every motion shows its end state. Nothing is lost. */
