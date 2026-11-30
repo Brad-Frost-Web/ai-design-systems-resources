@@ -40,6 +40,7 @@ eddie-template: none — product-local horizontal teaching diagram, layout direc
 	<link rel="icon" href="/favicon.svg">
 	<link rel="stylesheet" href="/css/styles.css">
 	<link rel="stylesheet" href="/css/rails-lab.css">
+	<link rel="stylesheet" href="/css/rails-present.css">
 </head>
 <body class="ed-r-rails-lab-page">
 <ed-page variant="flush"><ed-main flush>
@@ -48,7 +49,7 @@ eddie-template: none — product-local horizontal teaching diagram, layout direc
 <ed-layout-container><ed-stack gap="inline">
 	<h1 class="ed-u-visually-hidden">Keep AI on the rails</h1>
 	<section class="ed-r-rails-lab__spectrum" aria-label="Spectrum of system-guided UI generation" data-controls hidden>
-		<div class="ed-r-rails-lab__spectrum-labels">Spectrum of system-guided UI generation</div>
+		<div class="ed-r-rails-lab__spectrum-labels"><span>Spectrum of system-guided UI generation</span><span class="ed-r-rails-present__open"><ed-button size="sm" iconName="play" iconPosition="before" text="Present" data-present-open aria-keyshortcuts="P"></ed-button></span></div>
 		<label class="ed-u-visually-hidden" for="lab-spectrum">System guidance level</label>
 		<input class="ed-r-rails-lab__range" id="lab-spectrum" data-range type="range" min="0" max="{{ railsLab.lastRung }}" step="1" value="0">
 		<nav class="ed-r-rails-lab__ticks" aria-label="System guidance levels">
@@ -69,6 +70,12 @@ eddie-template: none — product-local horizontal teaching diagram, layout direc
 				</div>
 			</aside></ed-layout-container></ed-band>
 	<ed-layout-container><section class="ed-r-rails-lab__canvas" aria-label="UI creation process">
+	<div class="ed-r-rails-present__header" data-present-chrome hidden>
+		<p class="ed-r-rails-present__eyebrow" data-present-eyebrow></p>
+		<ed-heading tagName="h2" variant="display-default" class="ed-r-rails-present__title"><span data-present-title></span></ed-heading>
+		<ed-text-passage size="lg" class="ed-r-rails-present__adds"><p data-present-adds></p></ed-text-passage>
+	</div>
+
 		<ed-heading tagName="h2" variant="title-sm">Process</ed-heading>
 		<div class="ed-r-rails-lab__pipeline-scroll" data-pipeline-scroll tabindex="0" role="region" aria-label="Left-to-right pipeline; scroll horizontally for later steps">
 		<ol class="ed-r-rails-lab__pipeline">
@@ -111,6 +118,16 @@ eddie-template: none — product-local horizontal teaching diagram, layout direc
 			</li>
 		</ol>
 		</div>
+	<div class="ed-r-rails-present__footer" data-present-chrome hidden>
+		<ed-viz-legend class="ed-r-rails-present__legend" heading="Key" data-present-legend></ed-viz-legend>
+		<div class="ed-r-rails-present__controls" role="group" aria-label="Presentation controls">
+			<span class="ed-r-rails-present__count" data-present-count></span>
+			<ed-button variant="secondary" size="sm" iconName="arrow-left" iconPosition="before" text="Previous" data-present-prev aria-keyshortcuts="ArrowLeft"></ed-button>
+			<ed-button size="sm" iconName="arrow-right" text="Next" data-present-next aria-keyshortcuts="ArrowRight Space"></ed-button>
+			<ed-button variant="bare" size="sm" iconName="x" iconPosition="before" text="Exit" data-present-exit aria-keyshortcuts="Escape"></ed-button>
+		</div>
+	</div>
+	<script type="application/json" data-present-config>{{ railsPresent | dump | safe }}</script>
 	</section>
 	</ed-layout-container>
 	<ed-band class="ed-r-rails-lab__band" variant="knockout" data-piece-group><ed-layout-container>
@@ -147,6 +164,7 @@ eddie-template: none — product-local horizontal teaching diagram, layout direc
 	<ed-layout-container>
 
 	<p class="ed-u-visually-hidden" aria-live="polite" data-live></p>
+	<p class="ed-u-visually-hidden" aria-live="polite" data-present-live></p>
 	</ed-layout-container>
 </ed-stack>
 </aids-rails-lab>

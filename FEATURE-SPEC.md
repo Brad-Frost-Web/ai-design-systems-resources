@@ -10,6 +10,21 @@ amendments:
   - date: 2026-11-30
     author: Brad Frost
     summary: |
+      Asked in the project thread: "Give this a shot at rebuilding using the
+      new eddie-diagram language. DO NOT change or remove any of the content
+      of the cards; merely change the presentation and UI around it. I'd like
+      this to be an engaging, animated, built-in presentation that people can
+      clearly understand." Adds Present mode (Present button, P, ?present):
+      the lab's own card DOM on a camera stage, drawn per docs/DIAGRAMS.md:
+      category colour with a key in words, one directed edge colour, curved
+      loops, quiet leaders from system nodes (ed-shape) to the steps that use
+      them, ed-viz-legend, and viz motion tokens (draw, appear, step, pulse,
+      travel). Each level builds intro → one card per beat → changed cards →
+      the whole process running. Previous/Next only, no autoplay; reduced
+      motion shows end states. Lab mode is unchanged apart from the button.
+  - date: 2026-11-30
+    author: Brad Frost
+    summary: |
       Asked in the project thread: "everything that we've been exploring needs
       to be reverted back to the version where it's just the cards." Items 1-3
       of the 2026-11-25 amendment (presentation view, eddie-diagrams-style

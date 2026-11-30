@@ -5,6 +5,7 @@ import "@brad-frost-web/eddie-web-components/components/accordion/accordion.js";
 import "@brad-frost-web/eddie-web-components/components/accordion-panel/accordion-panel.js";
 import "@brad-frost-web/eddie-web-components/components/cluster/cluster.js";
 import { clampRung, rungFromSearch, pieceState, isShown, rungForKey } from "./rails-stage-state.mjs";
+import { RailsPresent } from "./rails-present.js";
 
 /** Product-local teaching diagram; all application chrome is Eddie. */
 class RailsLab extends HTMLElement {
@@ -19,9 +20,10 @@ class RailsLab extends HTMLElement {
 		if (this.ready) return;
 		this.ready = true;
 		this.abort = new AbortController();
-		const on = (target, event, handler) => target.addEventListener(event, handler, { signal: this.abort.signal });
+		const on = (target, event, handler, capture = false) => target.addEventListener(event, handler, { signal: this.abort.signal, capture });
 		this.all = selector => [...this.querySelectorAll(selector)];
 		this.one = selector => this.querySelector(selector);
+		const startParams = new URLSearchParams(location.search);
 		this.all("[data-controls]").forEach(el => el.hidden = false);
 		this.lastRung = Number(this.one("[data-range]").max);
 		this.readURL();
@@ -39,6 +41,30 @@ class RailsLab extends HTMLElement {
 			});
 		});
 		on(window, "popstate", () => this.readURL());
+		// Present mode (#33): the same cards, drawn in Eddie's diagram language.
+		this.present = new RailsPresent(this);
+		this.all("[data-present-open]").forEach(el => on(el, "click", () => this.present.open(this.rung, 0)));
+		on(this.one("[data-present-prev]"), "click", () => this.present.step(-1));
+		on(this.one("[data-present-next]"), "click", () => this.present.step(1));
+		on(this.one("[data-present-exit]"), "click", () => this.present.close());
+		on(document, "keydown", e => {
+			if (!this.present.active) return;
+			if (e.altKey || e.ctrlKey || e.metaKey) return;
+			const key = e.key;
+			if (key === "ArrowRight" || key === " " || key === "PageDown") { e.preventDefault(); e.stopImmediatePropagation(); this.present.step(1); }
+			else if (key === "ArrowLeft" || key === "PageUp") { e.preventDefault(); e.stopImmediatePropagation(); this.present.step(-1); }
+			else if (/^[1-7]$/.test(key)) { e.preventDefault(); e.stopImmediatePropagation(); this.present.go(Number(key) - 1, 0); }
+			else if (key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); if (document.fullscreenElement) document.exitFullscreen(); else this.present.close(); }
+			else if (key === "f" || key === "F") { e.preventDefault(); e.stopImmediatePropagation(); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
+			else e.stopImmediatePropagation();
+		}, true);
+		on(document, "keydown", e => {
+			if (!this.present.active && (e.key === "p" || e.key === "P") && !e.altKey && !e.ctrlKey && !e.metaKey
+				&& !e.composedPath().some(el => el instanceof Element && el.matches("input,select,textarea,[contenteditable=true]"))) {
+				e.preventDefault(); this.present.open(this.rung, 0);
+			}
+		});
+		if (startParams.has("present")) this.present.open(this.rung, startParams.get("beat") || 0);
 		on(document, "keydown", e => {
 			if (e.key === "Escape") { this.promptPaused = true; this.renderPrompt(); return; }
 			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -105,7 +131,9 @@ class RailsLab extends HTMLElement {
 		}
 		history.replaceState(null, "", url);
 	}
-	setRung(value) { this.rung = clampRung(value, this.lastRung); this.selected = null; this.render(); this.writeURL(); }
+	setRung(value) {
+		if (this.present?.active && !this.present.syncing) { this.present.go(clampRung(value, this.lastRung), 0); return; }
+		this.rung = clampRung(value, this.lastRung); this.selected = null; this.render(); this.writeURL(); }
 	render() {
 		this.dataset.rung = this.rung;
 		const range = this.one("[data-range]");
