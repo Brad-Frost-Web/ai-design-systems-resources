@@ -53,6 +53,14 @@
 	filterType.addEventListener("change", applyFilters);
 	filterTag.addEventListener("change", applyFilters);
 	if (filterSource) filterSource.addEventListener("change", applyFilters);
+
+	// Deep link: /?tag=mcp#collection preselects the tag filter. Topic tags in
+	// the composed views point here.
+	const wanted = new URLSearchParams(window.location.search).get("tag");
+	if (wanted) {
+		filterTag.value = wanted;
+		applyFilters();
+	}
 })();
 
 /**
@@ -70,5 +78,35 @@
 	button.addEventListener("click", () => {
 		const isActive = header.classList.toggle("is-active");
 		button.setAttribute("aria-expanded", String(isActive));
+	});
+})();
+
+/**
+ * Adaptive layer plumbing: the concierge emits declarative UI specs, the
+ * adaptive stage renders them, and the constellation feeds asks back into
+ * the concierge. All wiring is event-based so each recipe stays a
+ * self-contained composition.
+ */
+(function () {
+	const stage = document.querySelector("ed-r-c-adaptive-stage");
+	if (!stage) return;
+
+	document.addEventListener("concierge-spec", (event) => {
+		stage.show(event.detail.spec, event.detail.intel);
+	});
+
+	// The model path is a second, slower answer: keep the on-device view up
+	// and say what's happening until Claude's spec arrives (or doesn't).
+	document.addEventListener("concierge-busy", (event) => {
+		stage.busyLabel = event.detail.label;
+		stage.busy = true;
+		stage.hidden = false;
+	});
+
+	document.addEventListener("constellation-ask", (event) => {
+		const concierge = document.querySelector("ed-r-c-concierge");
+		if (!concierge) return;
+		concierge.scrollIntoView({ behavior: "smooth", block: "center" });
+		concierge._suggest(event.detail.ask);
 	});
 })();

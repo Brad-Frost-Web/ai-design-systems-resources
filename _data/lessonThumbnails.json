@@ -1,0 +1,747 @@
+{
+  "schemaVersion": 1,
+  "source": "AI and Design Systems/Assets/thumbnail-kit/published-thumbnails.json",
+  "variant": "clean",
+  "lessons": {
+    "34a3c9323e8681acaf8afdc85c7f2108": {
+      "slug": "0-01-ai-design-systems-benefits-infomercial",
+      "thumbnail": "https://media.bradfrost.com/objects/d755a5ff3bdf73f7bbef82d4eb4c1215a13011951fffc65e6df32c2ce861ad3a.jpg"
+    },
+    "34a3c9323e8681228238e5f75c052a53": {
+      "slug": "0-02-course-goals-and-outcomes",
+      "thumbnail": "https://media.bradfrost.com/objects/e213dec2db5e66aa43fea5c82885a2901d25eae93f93b9aab3fc24d30c625afb.jpg"
+    },
+    "34a3c9323e868149b0e1da38918c4fe7": {
+      "slug": "0-03-who-this-course-is-for",
+      "thumbnail": "https://media.bradfrost.com/objects/60b6cfc5f4d193c566a32dd3b5e932637429f08a02c62f03651bf721689c6908.jpg"
+    },
+    "34a3c9323e868141b6c6f6118e6fa80d": {
+      "slug": "0-04-meet-your-teachers",
+      "thumbnail": "https://media.bradfrost.com/objects/3ae81bfbee02ddc8d2f1a75123d6ee8fd0afaad98c2a36d004b37cb2b783e92f.jpg"
+    },
+    "34a3c9323e86814b8650ff915a9bd71f": {
+      "slug": "0-05-our-collective-ai-experience",
+      "thumbnail": "https://media.bradfrost.com/objects/b19f2a6e95534b2e13eee89d64dec3ebb30612c22fd4f532c77f2e5009485f5e.jpg"
+    },
+    "34a3c9323e8681859a0fc379dd635f38": {
+      "slug": "0-06-principles-and-our-approach-to-ai",
+      "thumbnail": "https://media.bradfrost.com/objects/d90f535a1c4992662ac844aad32e6fac710315f8ea68bfa14cc9b14ef4bc98d2.jpg"
+    },
+    "34a3c9323e86819d83b5cc53e7887c99": {
+      "slug": "0-07-what-to-expect",
+      "thumbnail": "https://media.bradfrost.com/objects/6412ce245a800f775f097099ab624dd232b773f8d97ac57536a9c90ccea88e33.jpg"
+    },
+    "34a3c9323e8681b69280d31826e8c0a5": {
+      "slug": "0-99-a-quick-note-about-how-we-re-creating-this-course",
+      "thumbnail": "https://media.bradfrost.com/objects/81a0868a351d03167cdda56999bcc9ab7ae32dbffa853ee7f9c91693b4008ad0.jpg"
+    },
+    "34a3c9323e8681d1a605d8f42f4594c5": {
+      "slug": "1-00-chapter-1-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/302b5f3eea99e9f698ddc52d67ae8bd3b93319a5a09ebc4fa0c4be99d75923be.jpg"
+    },
+    "34a3c9323e8681e4a022ef0ecfe33a40": {
+      "slug": "1-01-how-did-we-get-here-a-brief-history-of-technology-computing",
+      "thumbnail": "https://media.bradfrost.com/objects/362cddcf10e9bac845104225d9dfe9b5a5abad3e97a3fe573ba40a0e1f560afe.jpg"
+    },
+    "34a3c9323e8681f19853c139ba52db6b": {
+      "slug": "1-02-history-of-design-systems",
+      "thumbnail": "https://media.bradfrost.com/objects/eca9ad54b4f8ec2a3958f816a41f7cd7fd5b772146744af5cd3b1bc24af1c656.jpg"
+    },
+    "34a3c9323e86815c945dc194dfa90afd": {
+      "slug": "1-03-ai-as-mortar-for-design-system-foundations",
+      "thumbnail": "https://media.bradfrost.com/objects/341399feb7ca5753eb3750c502728ae9ac902d61dfac8e76731eaf0a49a817a2.jpg"
+    },
+    "34a3c9323e868139afc2e206bf0c672d": {
+      "slug": "1-04-design-system-definition",
+      "thumbnail": "https://media.bradfrost.com/objects/b645774e025c9a58d1b2b7069afce3e3c5542f4a247d3758b600c5f76202f7ee.jpg"
+    },
+    "34a3c9323e8681f8bf0ef286e69be1e8": {
+      "slug": "1-05-a-design-system-s-ingredients",
+      "thumbnail": "https://media.bradfrost.com/objects/f52ce5e1f96f1d42cfbe007fbe48c0dfe634e208bc7a223f480089341eb83dbc.jpg"
+    },
+    "34a3c9323e868171bca2d96140088d05": {
+      "slug": "1-06-the-value-of-design-systems",
+      "thumbnail": "https://media.bradfrost.com/objects/14a2a32387e56ee04e37233ba293646fad67b7c9f3720de29a6af875a940c5a1.jpg"
+    },
+    "34a3c9323e8681c7bdd7f0125b19a715": {
+      "slug": "1-07-what-s-hard-about-design-systems",
+      "thumbnail": "https://media.bradfrost.com/objects/faf76050e537646f58e1c2ac5ddea452338f91ef28450c525139d3cb75c30c33.jpg"
+    },
+    "3563c9323e8681db8393e822e6b02667": {
+      "slug": "1-08-a-brief-history-of-ai",
+      "thumbnail": "https://media.bradfrost.com/objects/ead45da86a01d5692d032d1dbffa5d891f427be8406099a479a5fb5e2e72cb7a.jpg"
+    },
+    "3563c9323e8681c4ada9e1146bfce6ee": {
+      "slug": "1-09-llm-overview",
+      "thumbnail": "https://media.bradfrost.com/objects/308c4aa6e03cf73da19dfc2b9ebfb5bf18283015c4940dd2b447fa39efc0bb98.jpg"
+    },
+    "3573c9323e8681428d74d0461a7c31b1": {
+      "slug": "1-10-llms-in-action",
+      "thumbnail": "https://media.bradfrost.com/objects/952e19aa345b9873e2e79a99ae89fb6ea0527727c2597c8646c71735dd452bf8.jpg"
+    },
+    "3573c9323e86815eb28ec654ed61fb81": {
+      "slug": "1-10-appendix-llms-in-action-full-session",
+      "thumbnail": "https://media.bradfrost.com/objects/7ad788ac8e4ac2f3f9ca18064de21516c6a0c4476cc4a8202ff14ef3d7f9a628.jpg"
+    },
+    "3593c9323e8681209e9bf1fc637d5bc6": {
+      "slug": "1-11-ai-for-digital-product-work",
+      "thumbnail": "https://media.bradfrost.com/objects/40535bc72000bcb7b4b3b803e25ea72f00ac0ef09660f7fea4fb3c46fb418988.jpg"
+    },
+    "3593c9323e868160b726c84322a36a85": {
+      "slug": "1-12-the-value-of-ai",
+      "thumbnail": "https://media.bradfrost.com/objects/2d79c9c46c2e3519b3d33ff7bcfa6866eb5cc4d25ad0c882d3f6f077927c3bef.jpg"
+    },
+    "3593c9323e86812494a4daebc1a42eb3": {
+      "slug": "1-13-what-s-hard-about-ai",
+      "thumbnail": "https://media.bradfrost.com/objects/655241f39ff18d9216afc88ff866dbf5a3a80e3d469bc6cd935d0711b3b5efe1.jpg"
+    },
+    "34a3c9323e8681b99b66c15f833c33dc": {
+      "slug": "1-15-design-system-tools-intro",
+      "thumbnail": "https://media.bradfrost.com/objects/022af4156e44098d3c8767ec76f985bb5f320f481918998b155d8b67b174854f.jpg"
+    },
+    "34a3c9323e86811a8003e125027accb4": {
+      "slug": "1-16-figma-intro",
+      "thumbnail": "https://media.bradfrost.com/objects/fc0d6348f1dfa4ec1f8f9b296ab6a29d88e8b23bd0ebd9d4c94e05e91a4d945f.jpg"
+    },
+    "34a3c9323e86817dba5fc64e4bf05999": {
+      "slug": "1-17-figma-component-walkthrough",
+      "thumbnail": "https://media.bradfrost.com/objects/78098854a0ce2108b8c4a9381ed886c690a2e8a82f6de258a261e8c6c443309a.jpg"
+    },
+    "34a3c9323e868164b649e708730a5be7": {
+      "slug": "1-18-figma-variables-walkthrough",
+      "thumbnail": "https://media.bradfrost.com/objects/01f6dcc9100dbfce002e367f1faceab2247f0dbd1d3d6d8c72887f3dc4835205.jpg"
+    },
+    "34a3c9323e868175826dd26d50738b51": {
+      "slug": "1-19-code-and-storybook-intro",
+      "thumbnail": "https://media.bradfrost.com/objects/83627c3aa5d303102bd6f1754356f9825268b1f4f47a7ebf1a794b47d91a70fc.jpg"
+    },
+    "34a3c9323e86817fae95c9736c646a58": {
+      "slug": "1-20-code-and-storybook-walkthrough",
+      "thumbnail": "https://media.bradfrost.com/objects/c6e616a394acd8618828b2f1ce2f71c3150d7b9149ea8957948da6c798b586f2.jpg"
+    },
+    "34a3c9323e8681f38873f69b2d35d6d6": {
+      "slug": "1-21-publishing-a-component-library-in-code",
+      "thumbnail": "https://media.bradfrost.com/objects/8e6e579cd78bc6fa2be2980579166d0369c4a5a315251c1a631d19f2859a5dba.jpg"
+    },
+    "34a3c9323e86812087abfd8f9d50bfa6": {
+      "slug": "1-22-documentation-tools",
+      "thumbnail": "https://media.bradfrost.com/objects/826b218d34337cfc9e274232efcfdd9e20d683b12904bce6aa49683334a12ded.jpg"
+    },
+    "34a3c9323e86818c81f6d9708b57e883": {
+      "slug": "1-23-design-system-tools-summary",
+      "thumbnail": "https://media.bradfrost.com/objects/899796bf24bcb5b17857c3b281cae0afd98e6f55937c0af27740a0f14809cfd6.jpg"
+    },
+    "34a3c9323e86811e8675f127ebb59385": {
+      "slug": "1-24-ai-tooling-overview-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/b78d3777c3971df7cb14efd5129272a542c8953fd9993fe0075bcb62c55635a6.jpg"
+    },
+    "34a3c9323e868190956fe396935be094": {
+      "slug": "1-25-what-are-llms-and-how-do-they-work",
+      "thumbnail": "https://media.bradfrost.com/objects/fb918418845705867d3bcd96fa6e48ab05938ffc56ce6e4901d11d56cb820b8e.jpg"
+    },
+    "34a3c9323e8681db9e7ad5edb36b418a": {
+      "slug": "1-26-what-llms-are-not",
+      "thumbnail": "https://media.bradfrost.com/objects/f70c3b98449ef65612f4e2f691916c4c8ca5f607f39cd657eba7bcf08321c678.jpg"
+    },
+    "34a3c9323e86812fab99e94ac4d97a1a": {
+      "slug": "1-27-major-llm-players-overview-and-features",
+      "thumbnail": "https://media.bradfrost.com/objects/6ab5412c6ba67a09fdab2bb8d298347494aabe9231a70aa7f40f2577194ed0f0.jpg"
+    },
+    "34a3c9323e8681faac51c2e716ff5b25": {
+      "slug": "1-28-how-we-actually-use-llms",
+      "thumbnail": "https://media.bradfrost.com/objects/637282b853565a6c6e3351f0c4e549cc898e5ecea18f17dd97a115ffbf1bd58e.jpg"
+    },
+    "34a3c9323e8681e79ffef496b8f3fc8a": {
+      "slug": "1-29-ai-supporting-tools-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/d1303839247d5d02f7c3164c4c51db712bce1a3edd194599415b516bad80a7c8.jpg"
+    },
+    "34a3c9323e86819bb3cac64def0aa651": {
+      "slug": "1-30-agents",
+      "thumbnail": "https://media.bradfrost.com/objects/5605e677a28b62cae78b78733e9e1e8963c013d11e238828630f0ecb84311972.jpg"
+    },
+    "34a3c9323e868180aa37e448364d9f0e": {
+      "slug": "1-31-subagents",
+      "thumbnail": "https://media.bradfrost.com/objects/4c45ab36232b2d40a86d189cb0e16d0fd2bd912b7138c1870da246b51f0d73b2.jpg"
+    },
+    "34a3c9323e8681f78c7ddb47643b968a": {
+      "slug": "1-32-mcps",
+      "thumbnail": "https://media.bradfrost.com/objects/15d21367d0b5242c45d4157092b5b6d7baeadf57e6de0a1523d0285803ee0163.jpg"
+    },
+    "34a3c9323e8681ea86d3d176c3794dc2": {
+      "slug": "1-33-why-mcps-matter",
+      "thumbnail": "https://media.bradfrost.com/objects/5371301f650a52219bb4dc0a18d30fdb7a7dd350956e41a32d86781dbc0771f4.jpg"
+    },
+    "34a3c9323e86817b9a7aff094a41a422": {
+      "slug": "1-34-skills",
+      "thumbnail": "https://media.bradfrost.com/objects/e8a9da120083b6ce4ad25967ef6fe3c421d4e1e42151cec00303af3c8e2f21ee.jpg"
+    },
+    "34a3c9323e8681e5a811f6aa16ad5fd7": {
+      "slug": "1-35-how-it-all-connects",
+      "thumbnail": "https://media.bradfrost.com/objects/9cbfda464a0e6b3d65d6fc41be99bee627b12539a9e03f1fbe94152ae97aa806.jpg"
+    },
+    "34a3c9323e8681af8285de6af3470c11": {
+      "slug": "1-36-ai-tools-recap",
+      "thumbnail": "https://media.bradfrost.com/objects/915c5f30a03790d1a3108844a72df8a332e4526d955a088f3c02fef894c4b793.jpg"
+    },
+    "3c23c9323e86815280d1eb8eebd0cc19": {
+      "slug": "1-dsai-00-design-systems-ai-overview",
+      "thumbnail": "https://media.bradfrost.com/objects/ff1e98e2d8d350d617585f6444ab30bd52cfd4f5cd68a4ce032d07d979078323.jpg"
+    },
+    "3c23c9323e8681368e06f34ca83795be": {
+      "slug": "1-dsai-01-ds-ai-use-cases",
+      "thumbnail": "https://media.bradfrost.com/objects/63a99b6a5fc47854f5e142f549821710e1195a49512e828ff41cb9c5ad5f1605.jpg"
+    },
+    "3c23c9323e868115be54dbc974c4af0c": {
+      "slug": "1-dsai-02-redefining-digital-process",
+      "thumbnail": "https://media.bradfrost.com/objects/d5172d953f82b790e1cf87199d8bd893ab81cb6ec6c756109a0aac2fe0a69b78.jpg"
+    },
+    "3c23c9323e8681808f2fcc67c23c0c5d": {
+      "slug": "1-dsai-03-tools-orientation-intro",
+      "thumbnail": "https://media.bradfrost.com/objects/34dac82a3dfd79263726b3bbfb74e0c27a3e6a63661db08f5e165125eb1be1f1.jpg"
+    },
+    "3c23c9323e8681169049feec89fd30f0": {
+      "slug": "1-outro-chapter-1-homework-next-steps",
+      "thumbnail": "https://media.bradfrost.com/objects/268f3b0d3a735fb73d59c73b933af24bd58d9559d0f9351a6254b133829768e0.jpg"
+    },
+    "3c23c9323e8681a18efad199cb4912b1": {
+      "slug": "1-review-chapter-1-review",
+      "thumbnail": "https://media.bradfrost.com/objects/bd836f37e436fbacd1bed079813225ee8788df20c35f1785f66210b3964d8edb.jpg"
+    },
+    "34a3c9323e868145b1aef25140bbc152": {
+      "slug": "2-00-chapter-2-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/49c0514311497e2556364c323de4574ea8c0aef2bf34257bbe4ccfdd89b033eb.jpg"
+    },
+    "3c23c9323e8681ec9cb2ea3bee674f1f": {
+      "slug": "2-01-installing-claude-desktop",
+      "thumbnail": "https://media.bradfrost.com/objects/281fa83ced33ef439a43134d5a6b9c5f7fc0e584ee159cd4d2b512b5b342dedf.jpg"
+    },
+    "3c23c9323e868191b0d9e36b5fe1fc16": {
+      "slug": "2-02-installing-cursor",
+      "thumbnail": "https://media.bradfrost.com/objects/ee5450cd8d7e18d613122725be0557c8a4036fad64bbf098880d2ea9ae983760.jpg"
+    },
+    "3c23c9323e86811eb9daf67358de754b": {
+      "slug": "2-03-claude-code",
+      "thumbnail": "https://media.bradfrost.com/objects/4beefe2fe15f31d3fbaca49aa5236960e88e4ddedcbbe706c25a0d5b5eb14911.jpg"
+    },
+    "3c23c9323e8681548fb2dbe0f9e94001": {
+      "slug": "2-04-other-tools",
+      "thumbnail": "https://media.bradfrost.com/objects/9344306983b32bed97dfbfe3f68b1d0a9d3494654748bf5981e2dbf26e1cc3bc.jpg"
+    },
+    "3c23c9323e868129a4a6da506fd59821": {
+      "slug": "2-05-api-keys-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/917d0f6e34479aa4040fb3b82a062550030590e43f0f04d8a9829668cff55dd2.jpg"
+    },
+    "3c23c9323e8681c6b48adc20f20a4940": {
+      "slug": "2-06-claude-api-keys",
+      "thumbnail": "https://media.bradfrost.com/objects/e06184f4fe95b544c17063f86104d9e3e655c518606ad947dd93a3d15396fb5d.jpg"
+    },
+    "3c23c9323e86810cb473cbb748b0da90": {
+      "slug": "2-07-openai-api-keys",
+      "thumbnail": "https://media.bradfrost.com/objects/7239e770e6b03766f848c526dce27f25eba7e699e125dab10b27d4e60e579474.jpg"
+    },
+    "3c23c9323e868167a46fd80c5b9ca0ef": {
+      "slug": "2-08-gemini-api-keys",
+      "thumbnail": "https://media.bradfrost.com/objects/ac5230c2124534f2b11148ae9cc5c7bb8cf26f7e7c51f624ebdc938efbbc4613.jpg"
+    },
+    "3c23c9323e86813aa901c0b525b0335f": {
+      "slug": "2-09-figma-personal-access-tokens",
+      "thumbnail": "https://media.bradfrost.com/objects/6593fd50d0b7d8d35e2c4821314191eb85feee865ba79115dc54fb489568e0da.jpg"
+    },
+    "3c23c9323e868179bf2bc82db5911c48": {
+      "slug": "2-10-configuration-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/118d6ffb5950b8ef2d4ed596548e3ee577d6e22f58774c8f36833482f2ce7d0e.jpg"
+    },
+    "3c23c9323e868158b039de07806b7670": {
+      "slug": "2-11-configuring-cursor",
+      "thumbnail": "https://media.bradfrost.com/objects/fe0b8b077482ff61dbbb3084d17117bacaada5f33d137afb999006ea23b1fb1d.jpg"
+    },
+    "3c23c9323e86816d8252de491a07cad5": {
+      "slug": "2-12-installing-figma-mcp-in-cursor",
+      "thumbnail": "https://media.bradfrost.com/objects/8ab5f1b1c3846c143253e350aa26fb582d380f0bec6c4bb4cad081275c8deac9.jpg"
+    },
+    "3c23c9323e868105be09d8bef2da3f58": {
+      "slug": "2-13-installing-figma-mcp-in-claude-desktop",
+      "thumbnail": "https://media.bradfrost.com/objects/e5609a20fcde98e005947e70f7618768aa3d16481f2d899c1b9630e81e2a8ed6.jpg"
+    },
+    "3663c9323e868138ad8af8d1816a335a": {
+      "slug": "2-60-why-git-matters-in-the-ai-age",
+      "thumbnail": "https://media.bradfrost.com/objects/ec4d914d315ffd5dd15e31b5a9941b9b69d4d9506e67324ab4bf1f14250188f9.jpg"
+    },
+    "3663c9323e86812b9d7cdde5bd669f93": {
+      "slug": "2-61-git-definition",
+      "thumbnail": "https://media.bradfrost.com/objects/eee297590644faa86b9881de029b3a64079b2bdf9742df1a456dbb366f604be4.jpg"
+    },
+    "3663c9323e8681caa715f272a6e2cae5": {
+      "slug": "2-62-installing-git",
+      "thumbnail": "https://media.bradfrost.com/objects/8d5e695b8e9e82a0dcbba0b7a05c9e553ce2ebf389a286f32cc761476f049347.jpg"
+    },
+    "3663c9323e86814fa114fc5f5605fbe6": {
+      "slug": "2-63-a-quick-note-about-access-security",
+      "thumbnail": "https://media.bradfrost.com/objects/f9e3611cb1c30f4f7cef8465213bad9a4254c0b09a8fa6dee920232eb48df211.jpg"
+    },
+    "3663c9323e8681a7969ec5314e3ea481": {
+      "slug": "2-64-creating-a-github-account",
+      "thumbnail": "https://media.bradfrost.com/objects/33a61041dca74706705ad8eaa359cbb1c418faf19f0f9b590086efb0e0bec6d3.jpg"
+    },
+    "3663c9323e868105b059c2f1d09248ff": {
+      "slug": "2-65-installing-github-cli",
+      "thumbnail": "https://media.bradfrost.com/objects/420513e0e1548e54a5fa286216c34676b734ea3da39730af437d89a9c4561ff2.jpg"
+    },
+    "3663c9323e86811a8c5ae262cb42ceef": {
+      "slug": "2-66-git-core-concepts-cheat-sheet",
+      "thumbnail": "https://media.bradfrost.com/objects/98be4d725c2a62f8c22a5d49dea192a3d1775682cce468447e7790c6a28d432a.jpg"
+    },
+    "3663c9323e8681cba9aaca4ba6092563": {
+      "slug": "2-67-git-demo-making-a-new-website",
+      "thumbnail": "https://media.bradfrost.com/objects/c972ad830760c775af2e9cc306a58428ae8c1d1a4e96441d64f55c17ce71b1f2.jpg"
+    },
+    "3663c9323e8681cb93e0c9cfb79f1352": {
+      "slug": "2-68-git-init-interacting-with-git",
+      "thumbnail": "https://media.bradfrost.com/objects/b84814d84f8f78f2a3ab3615d20c03f9f860acebae51f4ff675e4a556f6414d7.jpg"
+    },
+    "3663c9323e868181a229c25debacb9f8": {
+      "slug": "2-69-git-commit-history",
+      "thumbnail": "https://media.bradfrost.com/objects/61a6d546485f8777fa9e33f29f15b485adef477f95198d906bc185c35c7b94a6.jpg"
+    },
+    "3663c9323e86819b877dd2bd02a64444": {
+      "slug": "2-70-ai-generated-code-git-commits",
+      "thumbnail": "https://media.bradfrost.com/objects/cd76a42fcd6dfaecbbcdd046affda548f637e53ba92e54a015efc9939c349483.jpg"
+    },
+    "3663c9323e8681d6a58cfc2d3f4adc72": {
+      "slug": "2-71-publish-repository-to-github",
+      "thumbnail": "https://media.bradfrost.com/objects/371020124fd8521e57130ec2095b82f72111c24b3f0fe21801ec158ffc535c4e.jpg"
+    },
+    "3663c9323e868145a1e0ca5cbc51e807": {
+      "slug": "2-72-adding-github-collaborators",
+      "thumbnail": "https://media.bradfrost.com/objects/126f10b66c3a9a6b4d0153bb7912e57a0a95a693800541ff9328614fb8aa41ec.jpg"
+    },
+    "3663c9323e8681d5a8eafc0aa9d70e5e": {
+      "slug": "2-73-creating-a-new-branch",
+      "thumbnail": "https://media.bradfrost.com/objects/06bdf10575b1ec689df64e267f71a9deb6f6230bb4d2da298fd8e3ef7bf6268b.jpg"
+    },
+    "3663c9323e868101a524f1c4608e2884": {
+      "slug": "2-74-publishing-a-new-branch",
+      "thumbnail": "https://media.bradfrost.com/objects/e80218015fede96c8bbf1ef34a0e00286f80b7fd00bf9a6af70246e85d0c811e.jpg"
+    },
+    "3663c9323e8681978fd8f0a0f8d365bd": {
+      "slug": "2-75-merging-pull-requests",
+      "thumbnail": "https://media.bradfrost.com/objects/6df9a8d288cc5ef0ec24a1f210bbfe4c217ddd77e7fea771b9efd4e206b0ea6a.jpg"
+    },
+    "3663c9323e8681d8a18cd6bd803bd3be": {
+      "slug": "2-76-syncing-changes-from-github",
+      "thumbnail": "https://media.bradfrost.com/objects/5574e03e90becda3f9eaa036bcdee06f22859666fe52986e1dd61f085b962f6f.jpg"
+    },
+    "3663c9323e8681e09f87fd3c06fbb751": {
+      "slug": "2-77-git-concepts-recap",
+      "thumbnail": "https://media.bradfrost.com/objects/61ae6d6316812f5ccda58606a943bdbd0070ac7dc4595df98b8a3f172827f2eb.jpg"
+    },
+    "3663c9323e8681cda798ef3a49a2a27f": {
+      "slug": "2-78-creating-github-issues",
+      "thumbnail": "https://media.bradfrost.com/objects/9ec2ccde09efde0d5d709b36cd680a7295e32c915300beb4f68bb961c404b058.jpg"
+    },
+    "3663c9323e8681bfb164ef53d191b04b": {
+      "slug": "2-79-supercharging-github-issues-with-ai",
+      "thumbnail": "https://media.bradfrost.com/objects/0697dd56bae5a40b7254cd7964075339bd30dfce7c816330fab5b9403abeb86f.jpg"
+    },
+    "3c23c9323e8681a9a919dc94cdafdb57": {
+      "slug": "2-80-chapter-2-summary",
+      "thumbnail": "https://media.bradfrost.com/objects/03b3c9f5bf372feedc9731de01b1e06650a9ae1c925e934b207e2803f8943c8c.jpg"
+    },
+    "3c23c9323e868108b7f7ed4187c6a5e3": {
+      "slug": "2-81-chapter-2-homework-next-steps",
+      "thumbnail": "https://media.bradfrost.com/objects/ebaa5a2af82b61b5f0bfb7e8ca511fcb4d1aa6ace45f68607b0ce4583d7d5c6b.jpg"
+    },
+    "3c23c9323e86816ca876cb5eea758029": {
+      "slug": "2-90-using-figma-mcp-with-claude-code",
+      "thumbnail": "https://media.bradfrost.com/objects/1822605c67427cbc4fca798bd3bf362c5426cd31b300456b078e486a038c33c7.jpg"
+    },
+    "3c23c9323e8681c3af68dc5c3a0accb8": {
+      "slug": "2-91-figma-mcp-connectors-plugins-and-skills",
+      "thumbnail": "https://media.bradfrost.com/objects/0099abcb77e04df97e761d6b0a3a4b7baacffc9dfea1196e98eba50751de3375.jpg"
+    },
+    "34a3c9323e8681d4b8f5d76e1a3dd523": {
+      "slug": "3-00-chapter-3-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/a8c9a2ec5ce228f4509746c7b719a6e2169eae0297e67fc5dddbc31a69946fd4.jpg"
+    },
+    "3563c9323e8681e18ef5fa40a4752734": {
+      "slug": "3-01-the-check-engine-light-for-design-systems",
+      "thumbnail": "https://media.bradfrost.com/objects/e1abd0a8fc7c54f4bf173163af1362e59418a930b141c01c0099573b7633ea15.jpg"
+    },
+    "3563c9323e8681f59fcdc9b9b612e23c": {
+      "slug": "3-02-introducing-configuring-figmalint",
+      "thumbnail": "https://media.bradfrost.com/objects/7a98e38748c0586cd5de85ab00e5c4e1b76561d85794c341b8ed12c3a32b6f9d.jpg"
+    },
+    "3563c9323e868143bcacc3f810cdb908": {
+      "slug": "3-03-analyzing-a-component-with-figmalint",
+      "thumbnail": "https://media.bradfrost.com/objects/c6bb57d6b6269d74425ac6c96af314263725c1a8ac852e749cd23e90f9373001.jpg"
+    },
+    "3563c9323e8681a79b35e1bd3a752e67": {
+      "slug": "3-04-fixing-component-issues-with-figmalint",
+      "thumbnail": "https://media.bradfrost.com/objects/72eaa547215e2d4975a15a5c29c6b4f0ce4df2b3e08c5f7dfc7c5e47092890ab.jpg"
+    },
+    "39d3c9323e86815e8105e98078d750df": {
+      "slug": "3-015-creating-design-systems",
+      "thumbnail": "https://media.bradfrost.com/objects/1d466e5fe67a8007ac609e6c5394e89ab151fc1921aa74c2e99dd55cc16e2d3b.jpg"
+    },
+    "39d3c9323e8681b781b1f7c82220c3dd": {
+      "slug": "3-018-demo-design-systems-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/7bde9d0d67e88203a5db1f36d26d528edf1935c36870a6e4bf118f38d9b1413b.jpg"
+    },
+    "3c23c9323e86813e8260edbe7793ded8": {
+      "slug": "3-context-00-context-based-design-systems-overview",
+      "thumbnail": "https://media.bradfrost.com/objects/041669ac94d6493669f128c73e103df7409d7d9a82d4780daa2aa9441c365526.jpg"
+    },
+    "39d3c9323e86812683cae3798398253b": {
+      "slug": "3-docs-00-company-docs-and-figma-mcp-tools",
+      "thumbnail": "https://media.bradfrost.com/objects/8b35fdee3057e3e4f5eb9b2ec325e9036b28324fbcb7597a44f6209e51409fe9.jpg"
+    },
+    "39d3c9323e86812b8d8cff5af73c74bc": {
+      "slug": "3-docs-01-generating-documentation-from-figma-with-company-docs",
+      "thumbnail": "https://media.bradfrost.com/objects/d1e7845491b9bda98f8ca1f6da4c1575f44828aa0f7ef8b73ae6e99cee733c06.jpg"
+    },
+    "39d3c9323e868185a0cceb9d945ebe7a": {
+      "slug": "3-docs-02-publishing-docs-via-mintlify",
+      "thumbnail": "https://media.bradfrost.com/objects/2d5eb28cb8888f0cff9f26fd2a84cc8427e8b36b82f29e6af74d9efc4c184b80.jpg"
+    },
+    "39d3c9323e8681b68fb2c1fbb301f3df": {
+      "slug": "3-docs-03-publishing-using-company-docs-mcp",
+      "thumbnail": "https://media.bradfrost.com/objects/c5039dd481c97e9c9e73a9b1e1d22c66acaac32b6916055300a6f6462a642ae1.jpg"
+    },
+    "39d3c9323e86817ca562eb3941aa6321": {
+      "slug": "3-inspect-00-how-ai-can-help-with-assessing-a-design-system",
+      "thumbnail": "https://media.bradfrost.com/objects/1e8889fcc49410611a691d19f5c976c387bbd5bd89b7f2cfd67a4ad2a398f1ea.jpg"
+    },
+    "39d3c9323e868118b181cc515e5ab293": {
+      "slug": "3-inspect-01-design-system-inspection-qualities",
+      "thumbnail": "https://media.bradfrost.com/objects/b0bc3fb32d88b1faf984993de693414b623ba5fc88d33c9673cb647aaf1140f8.jpg"
+    },
+    "39d3c9323e8681349560f0642a5ba4f1": {
+      "slug": "3-inspect-02-design-system-inspection-stations",
+      "thumbnail": "https://media.bradfrost.com/objects/c4658e35df5c7d2b89e756b4b192247c0bb975ebc021aacce73966102f29271d.jpg"
+    },
+    "39d3c9323e8681a6ad24ce52d17338c8": {
+      "slug": "3-outro-chapter-3-summary-homework-and-next-steps",
+      "thumbnail": "https://media.bradfrost.com/objects/b2bb4bcee13116b4c0837ed0516222be7e40c672dfddd3f361b8d5ed15b4cee7.jpg"
+    },
+    "39d3c9323e8681ba9486c45a1daf6bea": {
+      "slug": "3-s1-eddie-demo-01-eddie-clarifying-architecture-finding-more-gaps-and-capturing-tickets",
+      "thumbnail": "https://media.bradfrost.com/objects/74f6b619f0dd9334fd4e872c6464113f188f5670b3b0cf9c12fc6c2b641fa0f5.jpg"
+    },
+    "39d3c9323e8681e7bed0eb7042f93bc0": {
+      "slug": "3-s1-eddie-demo-02-eddie-building-a-loading-state-button",
+      "thumbnail": "https://media.bradfrost.com/objects/5f0a535bfb01759027e0746b9cff960fe4b82cf8e8687d84e44436069e12c777.jpg"
+    },
+    "39d3c9323e8681be96dce735a81b9ff4": {
+      "slug": "3-s1-intro-station-1-coverage-gaps",
+      "thumbnail": "https://media.bradfrost.com/objects/d32cc3ef155a0b54734da0a73ff978a94c2050a0f2ca74691af2d3e62cfbf5f3.jpg"
+    },
+    "39d3c9323e86819096d3f47318ca2206": {
+      "slug": "3-s1-outro-station-1-review-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/5506cf112b612029e36acc33ff790023af32763f9fac232447cbab8679d969e9.jpg"
+    },
+    "39d3c9323e86816c9c58f1d2c0f65c59": {
+      "slug": "3-s2-eddie-demo-01-eddie-fixing-the-danger-button-dead-prop",
+      "thumbnail": "https://media.bradfrost.com/objects/9f77fd6e9ee6e6fb4709bbd8cfb8ec4a08318832dfdc7a8a4e5595cd0c84f695.jpg"
+    },
+    "39d3c9323e8681e7b113e60ed44ab892": {
+      "slug": "3-s2-intro-station-2-best-practices",
+      "thumbnail": "https://media.bradfrost.com/objects/9d98d2eaecb6a7067edc4ccd6f94d4df14525ce6425778b4b22eea14faffed81.jpg"
+    },
+    "39d3c9323e868130b894d08850cce384": {
+      "slug": "3-s2-outro-station-2-recap-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/133b400bae616d87a5f2fc4d94938adaa38c5b65cd2e7535981b8d2363ca876a.jpg"
+    },
+    "39d3c9323e8681d69a95d994c042534f": {
+      "slug": "3-s3-eddie-demo-01-eddie-fixing-modal-focus-trap",
+      "thumbnail": "https://media.bradfrost.com/objects/ef14f5a340d9f856e66e56e3da3d006d8604ed34a65025cd57cd37d31435776f.jpg"
+    },
+    "39d3c9323e8681e586c9d8994319b523": {
+      "slug": "3-s3-intro-station-3-accessibility",
+      "thumbnail": "https://media.bradfrost.com/objects/8508bafb44572679d9adeabf69daefecd8dd179d0eaf54d1a1921e538cfcabe4.jpg"
+    },
+    "39d3c9323e86815f91d9f627bbe30121": {
+      "slug": "3-s3-outro-station-3-accessibility-recap-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/c7cbb6e2055ac0f526e5964a5e6d6d3bb882400542a858dd428f6d1b8901ab20.jpg"
+    },
+    "39d3c9323e8681c2b2d2c115a0706df6": {
+      "slug": "3-s4-eddie-demo-01-eddie-normalizing-shared-language-with-knockout",
+      "thumbnail": "https://media.bradfrost.com/objects/ad55c974f46169e9f3e31f7681308c01c301ba9d30284bfa844e7930c156f2aa.jpg"
+    },
+    "39d3c9323e86813f8207c576faf78d7f": {
+      "slug": "3-s4-intro-station-4-shared-language",
+      "thumbnail": "https://media.bradfrost.com/objects/09737b147e90e4189cc32c18b051235429da75d361b14f0f898bf2aa9756a364.jpg"
+    },
+    "39d3c9323e8681a5b32cebed1360ad37": {
+      "slug": "3-s4-outro-station-4-shared-language-recap-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/4fad2f016909fc8a558e4fe7fe7af2756a0c7736d9f332db501a0726803213dc.jpg"
+    },
+    "39d3c9323e86815b84a1ccf375360fe4": {
+      "slug": "3-s5-eddie-demo-01-eddie-closing-keyboard-behavioral-testing-gaps",
+      "thumbnail": "https://media.bradfrost.com/objects/624f4e587b141150df0bed9ce40b04694a0a6c6ad428342412afbf52e4a1f70c.jpg"
+    },
+    "39d3c9323e86818f91d4cc878eb65a63": {
+      "slug": "3-s5-intro-station-5-testing-validation",
+      "thumbnail": "https://media.bradfrost.com/objects/e078d6cccebe29a381c07f17085a0ff153cf4cf298ac17ea59474210f1ff06a6.jpg"
+    },
+    "39d3c9323e868159a217e5ddee078601": {
+      "slug": "3-s5-outro-station-5-testing-validation-recap-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/1a6950b0efb30502b7001c106ae42fa08db5261d35ef66ed51179582b17f46e2.jpg"
+    },
+    "39d3c9323e8681cbb940ea10f92c0e75": {
+      "slug": "3-s6-eddie-demo-01-eddie-fixing-synchronization-in-knowledge-graph-claude-md",
+      "thumbnail": "https://media.bradfrost.com/objects/3431cb2894b8c93615f8c2330a573cf7886537408cabaf41ae519e948f742670.jpg"
+    },
+    "39d3c9323e8681268365f61f07bcb99b": {
+      "slug": "3-s6-intro-station-6-orchestration",
+      "thumbnail": "https://media.bradfrost.com/objects/e01c31282419765d237980f4633d3a98345dfa153f32f9b71dafbb5384997d31.jpg"
+    },
+    "39d3c9323e8681cf9b1dc465a1a343de": {
+      "slug": "3-s6-outro-station-6-orchestration-recap-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/542df232dd0dbd997c4dc74c3dd593e809262eeadb4886977d4d8e68215f071f.jpg"
+    },
+    "39d3c9323e8681398e91f6863e4718dd": {
+      "slug": "3-s7-eddie-demo-01-eddie-improving-governance-with-branch-protection-and-pr-template",
+      "thumbnail": "https://media.bradfrost.com/objects/61f640ce3b6f7a6ed144a85089184e11255bd4928ca592f6b56c27e69975ab41.jpg"
+    },
+    "39d3c9323e868197bac9f41a9f699cc9": {
+      "slug": "3-s7-intro-station-7-governance-version-control",
+      "thumbnail": "https://media.bradfrost.com/objects/7012c722e1c216ddb19df467c6d1df90b5ff6cda0a204a2137826585d562fed6.jpg"
+    },
+    "39d3c9323e8681cfa5a2edfb08e7caff": {
+      "slug": "3-s7-outro-station-7-governance-version-control-recap-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/9741b208e705b0e9f8bb8b264cc4de91aa43b8b21dc609e09cf6fad9c26657d3.jpg"
+    },
+    "39d3c9323e86812e8fe3f86a3bbd63e2": {
+      "slug": "3-s8-eddie-demo-01-eddie-feedback-adoption",
+      "thumbnail": "https://media.bradfrost.com/objects/58a35c96cceaaa55eb24bd3e24c2e669f964e2659afde908bfa7c24711b0a57e.jpg"
+    },
+    "39d3c9323e8681949b01c08b42086ce4": {
+      "slug": "3-s8-intro-station-8-feedback-adoption",
+      "thumbnail": "https://media.bradfrost.com/objects/e603d2d052f9436b877927e5f8a6d9175868c8f0fc25afd1efccb0528cf99be1.jpg"
+    },
+    "39d3c9323e8681259095edd3a2803c9d": {
+      "slug": "3-s8-outro-station-8-feedback-adoption-recap-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/3175db0a7e22c2ff49846dede4d9aab94f7242e4557c59bd1b9a30f85858215b.jpg"
+    },
+    "39d3c9323e868107bd4cfc4d9438bb20": {
+      "slug": "3-s9-eddie-demo-01-eddie-fix-machine-readable-docs-context",
+      "thumbnail": "https://media.bradfrost.com/objects/e46923a8481e2098097da970442e1653a917999b6503ff5824f55c0461c860da.jpg"
+    },
+    "39d3c9323e8681fbb13ccad2f9f95277": {
+      "slug": "3-s9-intro-station-9-machine-readable-docs-context",
+      "thumbnail": "https://media.bradfrost.com/objects/9445db6ee6945bf017cfc96d43fc26a7ba9b2e8ae563d57f7464b5ae8058278c.jpg"
+    },
+    "39d3c9323e8681a3b6d8e05b6865712b": {
+      "slug": "3-s9-outro-station-9-machine-readable-docs-context-recap-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/3c94899c70d6de642d8777f624e97dae36d12170772a04c4728452206abe3cbb.jpg"
+    },
+    "39d3c9323e868159bf98e070f5045343": {
+      "slug": "3-s10-eddie-demo-01-eddie-publishing-eddie-brain-mcp",
+      "thumbnail": "https://media.bradfrost.com/objects/dc960a5d55679491b5a56f7eb9d1ed2f49615ccdd7b154895ca1ec4354d102b0.jpg"
+    },
+    "39d3c9323e86814cbd1be87f1b6d5ab7": {
+      "slug": "3-s10-intro-station-10-agent-access",
+      "thumbnail": "https://media.bradfrost.com/objects/4ead87c96dd3d1ba10fd3265df5b6500d8609df04af04c821e47faa71a763749.jpg"
+    },
+    "39d3c9323e86818ab702ea406b469f5c": {
+      "slug": "3-s10-outro-station-10-agent-access-recap-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/6e729e2e79b806cf406bc653abd2c48a2accd07127b470e2b90a714c08344c2e.jpg"
+    },
+    "39d3c9323e8681b8904dc16ec4fe5a2d": {
+      "slug": "3-testing-00-deterministic-and-agentic-testing-with-figmalint",
+      "thumbnail": "https://media.bradfrost.com/objects/e9a921bff749f3e7e4c7938c2c91028d2d46a7e103545f657276ada088f7a6e3.jpg"
+    },
+    "39d3c9323e86811888bbe7e0b10aa9a3": {
+      "slug": "3-testing-01-evals-testing",
+      "thumbnail": "https://media.bradfrost.com/objects/be8200d55bbd7832c3f6a6a88f0db5012644e13b6aaa567baa909d7895f88cc3.jpg"
+    },
+    "39d3c9323e868191afb6d9fa01756d52": {
+      "slug": "3-testing-02-playwright-testing-self-healing-loops",
+      "thumbnail": "https://media.bradfrost.com/objects/1d1d982b068a05d686a078b1e34c2ddbb1838a4510e8a502e0265afd895e3231.jpg"
+    },
+    "3563c9323e86811ba64cf27cf09411f4": {
+      "slug": "3-xx-improving-soul-patrol-components-with-figmalint",
+      "thumbnail": "https://media.bradfrost.com/objects/bddc195e2b4f5ec91f7f73e0a5d34418d0141329e7bd3b42c0a1344d87fa06c4.jpg"
+    },
+    "3563c9323e8681efa717f1d346547247": {
+      "slug": "3-xx0-figma-mcp-installing-into-claude-desktop-app",
+      "thumbnail": "https://media.bradfrost.com/objects/38c8d08a49fd3975b38aee6f7d055e6f8be7d038675685d23a540afa2e648f50.jpg"
+    },
+    "3563c9323e868157ad71d28464757663": {
+      "slug": "3-xx1-figma-mcp-installing-into-claude-code-in-the-terminal",
+      "thumbnail": "https://media.bradfrost.com/objects/3567e23666b0566f8e87f5089e06818090ccc6ce0f5b82299e47d34da6dbc3c8.jpg"
+    },
+    "3563c9323e8681689690dafac616c722": {
+      "slug": "3-xx2-figma-mcp-translating-figma-component-into-code",
+      "thumbnail": "https://media.bradfrost.com/objects/242b146ccb5265ceba81700c395bd2d92c0507567ee853aff3f00331e60a8308.jpg"
+    },
+    "3663c9323e868162b409fdd099f15e16": {
+      "slug": "3-xx3-figma-mcp-translating-component-variant-in-code-into-figma",
+      "thumbnail": "https://media.bradfrost.com/objects/a08b6a3d3c6770280eb844589207ea0b9b500cfb2db865d04eb21f98998c5593.jpg"
+    },
+    "3663c9323e868111bb6ee818641ca8c2": {
+      "slug": "3-xx4-figma-console-mcp-install-into-claude-code",
+      "thumbnail": "https://media.bradfrost.com/objects/22eb34e3bb946de4fbec40c15c820a5c5dd63bf74d7d5ac3e99e86bcddd802be.jpg"
+    },
+    "3663c9323e8681bc9b98f125e0a90c8b": {
+      "slug": "3-xx5-figma-console-mcp-assessing-component-synchronization-in-design-and-code",
+      "thumbnail": "https://media.bradfrost.com/objects/51d748228a0ccbdda1f8a286441ce2ae613a193b6c432d1647eeeb25b8a7ca1b.jpg"
+    },
+    "3663c9323e86817e9a55e71bfb3df9fc": {
+      "slug": "3-xx6-figma-console-mcp-bidirectional-figma-and-code-component-changes-from-assessment",
+      "thumbnail": "https://media.bradfrost.com/objects/eb559f23738b841d90ca8fc3b7eee1ca2e2d1bec06df6d18d818ff297e63e6a3.jpg"
+    },
+    "3663c9323e8681f7a2c0db8271a73318": {
+      "slug": "3-xx7-story-ui-with-soul-patrol-design-system-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/4f6637a41e10476e5ae2e88fb7274b4ad722f2aabaa3762bd044e59ffa99a57b.jpg"
+    },
+    "3663c9323e86818daafac762d0df0d31": {
+      "slug": "3-xx8-installing-story-ui-into-soul-patrol-design-system",
+      "thumbnail": "https://media.bradfrost.com/objects/a88077a67b6c65039363c674fd996706714e5ab7c165855b40bf7abb9bfb11bc.jpg"
+    },
+    "3663c9323e8681619d36d8a35af93ad6": {
+      "slug": "3-xx9-using-story-ui-to-create-sign-in-page",
+      "thumbnail": "https://media.bradfrost.com/objects/a2f8fea6a6567e8d455dacb4e11b29dd677baff3d082ee015aeb1e0c57343e34.jpg"
+    },
+    "34a3c9323e868153add9d60a439dac60": {
+      "slug": "4-00-chapter-4-introduction",
+      "thumbnail": "https://media.bradfrost.com/objects/80707f04f4f00122f530de0bd6efa80bed43be2393c84a295f449700841409c1.jpg"
+    },
+    "3c23c9323e868121988bcdbc514feb29": {
+      "slug": "4-01-types-of-product-work-the-redefined-process",
+      "thumbnail": "https://media.bradfrost.com/objects/17fee87fb4990a2db2669ab424ba3256c629b139f4dd07324726847de9156fa1.jpg"
+    },
+    "3c13c9323e8681b59a70dd23efa1a8b0": {
+      "slug": "4-02-discovery-strategy",
+      "thumbnail": "https://media.bradfrost.com/objects/303cd1bb990c56093cd873329b5397c2157c61a3e58161867c16a2975c812f37.jpg"
+    },
+    "3c13c9323e868148a81dd302c076e3a3": {
+      "slug": "4-03-discovery-strategy-recap-and-considerations",
+      "thumbnail": "https://media.bradfrost.com/objects/c0507c7f9cae528fc781ea33bbb8f004b1cb5bbbed8ea3752cd3cc00ce3696af.jpg"
+    },
+    "3c23c9323e8681e49f20ef63e0ea6570": {
+      "slug": "4-50-using-figma-mcp-to-generate-a-ds-powered-login-page",
+      "thumbnail": null
+    },
+    "3a23c9323e8681378e57d21ce76982a9": {
+      "slug": "4-bf-00-bradfrost-com-introducing-the-redesign-project",
+      "thumbnail": "https://media.bradfrost.com/objects/b77467c5af3d5dc72fb817390110f40bd5e1e8eea1066c813273ff3ad37f6f99.jpg"
+    },
+    "3a23c9323e868178b855e001a6501046": {
+      "slug": "4-bf-01-introducing-bfw-process-and-spec",
+      "thumbnail": "https://media.bradfrost.com/objects/28d8ab0f5dd1ea9952affe776595d06cf92fa85f39772a59c94599b8dc3b22c2.jpg"
+    },
+    "3a23c9323e8681ec9a12c03c16c39f76": {
+      "slug": "4-bf-02-reviewing-the-project-spec",
+      "thumbnail": "https://media.bradfrost.com/objects/89649788a70124dae82184a7998a35c05e0d4a3006d831b71fc2a905a9337c62.jpg"
+    },
+    "3c23c9323e86815e9dc8fefd5a12ea2e": {
+      "slug": "4-bf-03-bradfrost-com-installing-and-running-the-product-inspection",
+      "thumbnail": "https://media.bradfrost.com/objects/0777cbdca26ac868dd4260319219a4c6e1c8e335600214b065484d0513606b2b.jpg"
+    },
+    "3c23c9323e86816c8480c6a393f7a08c": {
+      "slug": "4-bf-04-bradfrost-com-product-inspection-results-work-order",
+      "thumbnail": "https://media.bradfrost.com/objects/265b73c01bb063c45f2274459c880ab474956b1fffc1301dd3253481103810d5.jpg"
+    },
+    "3ad3c9323e86819f8be0ec7cd93c45fe": {
+      "slug": "4-bf-05-generating-a-footer-with-and-without-system-guardrails",
+      "thumbnail": "https://media.bradfrost.com/objects/c14b6762574aa0ad31783b83078763902d14ce50030652bf0b2a3257fdeea4e2.jpg"
+    },
+    "3ad3c9323e86811bbdc9ed6d0ce78d27": {
+      "slug": "4-bf-06-keeping-product-on-the-eddie-rails-multi-phase-bfw-process-settings-rules-validation",
+      "thumbnail": "https://media.bradfrost.com/objects/f4ed20ea26e45f480235a58695f95ea1e1d24c433b3509b55ee4f3db81af8155.jpg"
+    },
+    "3b93c9323e8681b59770f08ce4b76790": {
+      "slug": "4-bf-07-fixing-the-most-urgent-inspection-issues-with-declarative-shadow-dom",
+      "thumbnail": "https://media.bradfrost.com/objects/4c87b50b670995d28ee48498ad686ffd93c11d55d5b1514af6d3b35688c7d8b9.jpg"
+    },
+    "3b93c9323e86813f8b41eeec85eeb470": {
+      "slug": "4-bf-08-adopting-the-eddie-page-shell-header-and-footer",
+      "thumbnail": "https://media.bradfrost.com/objects/7ec72e75daa767f2ef116f540f87cf16ec2f92e38ee0eaf7ad98a1b13edc523f.jpg"
+    },
+    "3b93c9323e8681ae9766f409ecc8d659": {
+      "slug": "4-bf-09-creating-an-adoption-plan-and-getting-quick-wins",
+      "thumbnail": "https://media.bradfrost.com/objects/92f034992026b15cd4090be9f55b94db2e9c7886a653b6bc8e345dbcfd71eec3.jpg"
+    },
+    "3b93c9323e86815fb6f2c6fb7a0ffb00": {
+      "slug": "4-bf-10-improving-the-article-template",
+      "thumbnail": "https://media.bradfrost.com/objects/d5f8c65b673f382bc6460efe54836e84f93b6e3b0855befcaab23cd3e4cea52e.jpg"
+    },
+    "3bd3c9323e8681b782bffa3912a672e0": {
+      "slug": "4-bf-11-timeline-component-adoption",
+      "thumbnail": "https://media.bradfrost.com/objects/311f2fadf701a1929bc38984b3f02a4ba3d1070037ca683946b77127f0e0f500.jpg"
+    },
+    "3bd3c9323e86816d830dc2d629fdbcc1": {
+      "slug": "4-bf-12-full-eddie-adoption-walkthrough-recap",
+      "thumbnail": "https://media.bradfrost.com/objects/798fc21fb34ccee0efeebb302831f1a5e916dc4490692c6025313113344b84bc.jpg"
+    },
+    "3c03c9323e8681e3b970f2755fcd9429": {
+      "slug": "4-extract-00-design-system-extraction-from-production-application",
+      "thumbnail": "https://media.bradfrost.com/objects/5a4c1184c5008a6de13cd637222c8955e95839a29edacb279b184388994a335b.jpg"
+    },
+    "3a43c9323e86818f8240ceb272e32b23": {
+      "slug": "4-prototype-00-head-to-head-ai-prototyping-showdown",
+      "thumbnail": "https://media.bradfrost.com/objects/4843ae32fd55f03b9ee334d5b54c3065a0dd0fb5dc7ab04f202be7d761e53186.jpg"
+    },
+    "3a43c9323e86813b9463c05f00871d94": {
+      "slug": "4-prototype-01-figma-make",
+      "thumbnail": "https://media.bradfrost.com/objects/49553e9eb4b5b1f9251f8c9c1b9594209f86e795094389cd4a204808178e230e.jpg"
+    },
+    "3a43c9323e868126aa2ddc87e7f6f7cf": {
+      "slug": "4-prototype-02-bolt",
+      "thumbnail": "https://media.bradfrost.com/objects/92799c757a72df2431fbd23dfd2ab0e6bfd11ac8bcbc7f579a226d8a6ad9d11c.jpg"
+    },
+    "3a43c9323e86812faf17cbbf2114ef17": {
+      "slug": "4-prototype-03-v0",
+      "thumbnail": "https://media.bradfrost.com/objects/2535b0bb7a0156bea4743f7edee328ceb147f7bf8724e0b0474e1c1044e249ce.jpg"
+    },
+    "3a43c9323e868131bda7fe97fc606636": {
+      "slug": "4-prototype-04-claude-design",
+      "thumbnail": "https://media.bradfrost.com/objects/95106943b04f8434018e8b3b16c272f15dd4a6e80615ae9fa4075cf294526103.jpg"
+    },
+    "3a43c9323e8681d383aed5d20587645b": {
+      "slug": "4-prototype-05-lovable",
+      "thumbnail": "https://media.bradfrost.com/objects/171c75a80b9b0878d18104782178ddeb6912395b16abc86369ba68a177069433.jpg"
+    },
+    "3c23c9323e86815fb2edfd1cb46690f2": {
+      "slug": "4-prototype-06-prototyping-wrap-up-other-options",
+      "thumbnail": "https://media.bradfrost.com/objects/f2d5cafa6bceb9f2802cd8e76b24fc3cc48a136bb26ca37f82ef404f7d03bbd2.jpg"
+    },
+    "3c23c9323e8681bf93bffdab6ba22891": {
+      "slug": "4-s0-introducing-storybook-mcp",
+      "thumbnail": "https://media.bradfrost.com/objects/6b59f7daaf7a7e1f421459ba06f4c85a1dbbc1f113d45254001402aee7f902f1.jpg"
+    },
+    "3c23c9323e868185b93ce9555fdf978c": {
+      "slug": "4-s1-installing-configuring-storybook-mcp",
+      "thumbnail": "https://media.bradfrost.com/objects/d542c2b4a5cc03e4f95aa7d730dac4e9996d07bcedefb0a48887e82632a4fe3b.jpg"
+    },
+    "3c23c9323e86816b88c7c7a205c8c51f": {
+      "slug": "4-s2-running-storybook-mcp",
+      "thumbnail": "https://media.bradfrost.com/objects/b3961179931573c9727cd8768b752d1beade5e6abf2fa506158cb1bd2ccefa8e.jpg"
+    },
+    "3c23c9323e86811b9db5cdc821ddc70a": {
+      "slug": "4-s3-generating-a-login-form-with-storybook-mcp",
+      "thumbnail": "https://media.bradfrost.com/objects/1291ddd14d451c6069a9eaa81605ed333d08245b8586ddc0d6e662a5e21ecc79.jpg"
+    },
+    "3c23c9323e868111afeec955af531cf6": {
+      "slug": "4-xx3-building-a-soul-patrol-page-in-figma-using-the-figma-mcp-and-claude-skill",
+      "thumbnail": "https://media.bradfrost.com/objects/a932f68043e93bd092e66ca86cda322b3bdc37c69e8213b2c5aeaae78492a1a6.jpg"
+    },
+    "3c23c9323e8681bb80c7d4ebee191240": {
+      "slug": "4-xx4-translating-soul-patrol-page-from-figma-into-code-using-the-figma-console-mcp",
+      "thumbnail": "https://media.bradfrost.com/objects/6accbd99339b2f4c60c8c256ba230e9cfd50762dd74693e9abc0eae083b43ef3.jpg"
+    },
+    "3c23c9323e8681468c1fd5fd5bd00f4b": {
+      "slug": "4-xx5-add-dark-mode-to-soul-patrol-across-platforms-with-figma-console-mcp-skills-and-scripts",
+      "thumbnail": "https://media.bradfrost.com/objects/cd18dd4784dd9d02d7729e4c8cf494365b1f620c71671abfb3d9cb3bac3e6265.jpg"
+    },
+    "34a3c9323e868131900dd5ba91dbc046": {
+      "slug": "5-00-intro",
+      "thumbnail": "https://media.bradfrost.com/objects/be03d363c366cc862132ffd72a4129ca3ca355f546acebd6a530e30a8908d290.jpg"
+    },
+    "34a3c9323e86814a8f12c0b8bcad17bb": {
+      "slug": "6-00-intro",
+      "thumbnail": "https://media.bradfrost.com/objects/d023b46989f84fee38f3690f8facd4951304fe71e2746fd086a635594c8d1fd3.jpg"
+    }
+  }
+}

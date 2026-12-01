@@ -12,14 +12,21 @@
 		"build:eleventy": "ELEVENTY_ENV=production eleventy",
 		"sync": "node scripts/sync-notion.js",
 		"test": "node --test test/*.test.js test/*.test.mjs",
-		"bfw:ship": "bfw-process verify-phase ship"
+		"bfw:ship": "bfw-process verify-phase ship",
+		"demo": "npm run build && node scripts/demo-server.mjs",
+		"sync:lessons": "node scripts/sync-lessons.js",
+		"build:catalog": "node scripts/build-catalog.js",
+		"sync:pull": "node scripts/sync-notion.js --pull-only"
 	},
 	"keywords": [],
 	"author": "",
 	"license": "ISC",
 	"dependencies": {
 		"@11ty/eleventy": "^3.0.0",
+		"@anthropic-ai/sdk": "^0.123.0",
+		"@brad-frost-web/eddie-charts": "0.81.0",
 		"@brad-frost-web/eddie-design-tokens": "^0.81.0",
+		"@brad-frost-web/eddie-icons": "0.81.0",
 		"@brad-frost-web/eddie-recipes": "^0.81.0",
 		"@brad-frost-web/eddie-web-components": "^0.81.0",
 		"@notionhq/client": "^2.2.15",

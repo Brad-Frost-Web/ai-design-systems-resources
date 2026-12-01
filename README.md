@@ -35,7 +35,7 @@ The site serves as a trusted reference where practitioners can find quality arti
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.18+ (tested with Node 24)
 - npm 9+
 
 ### Setup
@@ -55,14 +55,16 @@ cp .env.example .env
 
 ### Run locally
 
+For the question-driven homepage with the live engines:
+
 ```bash
-npm start
+npm run demo
 ```
 
-This runs three processes in parallel:
-- `eleventy --serve` — builds the site and watches for changes (live reload at `http://localhost:8080`)
-- `sass --watch` — compiles SCSS to a temp CSS file
-- `postcss --watch` — processes the temp CSS into the final `css/styles.css`
+Open `http://127.0.0.1:8888/`, expand **More options**, and choose an **Engine**.
+On-device needs nothing. Claude needs `ANTHROPIC_API_KEY` and Jev needs
+`JEV_API_KEY` in `.env`; without a key that engine falls back to the on-device
+view and says so. `npm start` mounts the same compose handler on loopback.
 
 ### Build for production
 
@@ -102,6 +104,65 @@ npm run build
 ```
 
 ---
+
+## The homepage concierge
+
+The homepage search is a small generative UI: an agent composes a view from a
+fixed catalog of design-system components instead of returning a results list.
+
+- **Catalog** — `npm run build:catalog` asks eddie-brain (`ds.bradfrost.com/mcp`)
+  for each component's intent and guidelines and writes `_data/catalog.json`.
+  The renderer refuses anything not in it.
+- **Engine (on-device)** — `js/intent-engine.js` turns an ask into A2UI-shaped
+  messages (`beginRendering`, `surfaceUpdate`, `dataModelUpdate`) with
+  deterministic heuristics. No server sees the ask.
+- **Engine (Claude, opt-in)** — `netlify/functions/compose.mjs` sends the same
+  catalog plus a compact corpus digest to Claude and returns the same spec.
+  Needs `ANTHROPIC_API_KEY`; run locally with `npm run demo` (port 8888).
+  A second toggle lets Claude consult eddie-brain live via the MCP connector.
+- **Engine (Jev, opt-in)** — the same compose function uses `JEV_API_KEY`
+  to choose typed presentation/perspective decisions. It passes those decisions
+  into the existing intent engine; the renderer and message contract stay the same.
+  Decisions below 70% confidence keep the on-device result with a visible fallback label.
+- **Renderer** — `js/recipes/adaptive-stage.js` maps components onto Eddie:
+  summary, videoGrid, definition, resourceTimeline, table, tabs, barChart,
+  statRow, note.
+
+- **Banner** — `ed-band` with `ed-r-visualzzz` (the course site's
+  `aiDesignSystems` animation) in its `background` slot, masked around the type.
+- **In production** — the compose function runs on Netlify and needs
+  `ANTHROPIC_API_KEY` and `JEV_API_KEY` in the site environment. Its rate limit
+  (8 asks a minute per visitor, 400 a day per function instance) is in memory.
+
+The three `ed-r-c-*` recipes are project-local and promoted from
+`archive/design-13-chameleon-resources` plus Brad's later work (#71). The
+homepage that shipped briefly in #67 (`js/adaptive/`, `eddie-render`) was
+replaced by this one.
+
+## How lessons get added
+
+`npm run sync:lessons` pulls every published lesson (rows with a Thinkific URL)
+from the Notion Transcripts database into `_data/lessons/`, one file per
+lesson. Needs `NOTION_API_KEY` (the Transcripts database must be shared with
+the integration) and optionally `NOTION_LESSONS_DATABASE_ID`. Only pointers
+are synced — transcripts stay in Notion.
+
+### Lesson thumbnails
+
+`_data/lessonThumbnails.json` maps stable Notion page IDs to the published
+clean stills on `media.bradfrost.com`. It is a public-only extract of the
+course Drive kit's `AI and Design Systems/Assets/thumbnail-kit/published-thumbnails.json`.
+The loader joins by Notion ID, so lesson syncs and title changes preserve images.
+Refresh this mapping when the thumbnail kit publishes new lesson images; no
+local Drive paths, credentials, or video files belong in the site.
+
+The shared lesson card uses Eddie's media slot, lazy responsive WebP images,
+and the original JPG if transformation fails. Missing or unavailable images
+show “Preview coming soon” while the lesson link stays usable. Current coverage:
+184 of 185 lessons; 4.50's missing export intentionally has a placeholder.
+This reuses the lesson loader, intelligence index, and shared card renderer;
+no separate gallery, duplicate lesson records, or new component is needed.
+
 
 ## How resources get added
 
