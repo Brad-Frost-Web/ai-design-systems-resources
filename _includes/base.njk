@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-build="{{ build.stamp }}">
 	{% include "head.njk" %}
 	<body>
 		{#- ed-page owns the rhythm between the site header and main. Opt-in per
@@ -9,7 +9,7 @@
 		{{ content | safe }}
 		{% if edPage %}</ed-page>{% endif %}
 
-		<script type="module" src="/js/components.js"></script>
-		<script type="module" src="/js/scripts.js"></script>
+		<script type="module" src="/js/components.js?v={{ build.stamp }}"></script>
+		<script type="module" src="/js/scripts.js?v={{ build.stamp }}"></script>
 	</body>
 </html>

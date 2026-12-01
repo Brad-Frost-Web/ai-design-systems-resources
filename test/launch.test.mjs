@@ -12,7 +12,7 @@ test('every resource card links somewhere real', () => {
 });
 
 test('the homepage carries no recording-only prompter', () => {
-  for (const path of ['index.html', 'js/adaptive/client.mjs', 'css/styles.scss']) {
+  for (const path of ['index.html', 'js/recipes/concierge.js', 'css/components/_adaptive.scss']) {
     assert.doesNotMatch(read(path), /prompter|click to copy/i, path);
   }
 });
@@ -24,9 +24,13 @@ test('pages are canonical on the resources domain, not the course site', () => {
   assert.doesNotMatch(head, /Tokens Course/);
 });
 
-test('the public site never probes the local demo server', () => {
-  const client = read('js/adaptive/client.mjs');
-  const guard = client.indexOf('LOOPBACK_HOSTS.has(location.hostname)');
-  assert.ok(guard > -1);
-  assert.ok(guard < client.indexOf("fetch('/api/capabilities'"));
+test('the homepage banner carries the AI & Design Systems visualization, masked', () => {
+  const page = read('index.html');
+  assert.match(page, /<ed-r-visualzzz slot="background"[^>]*\bmask\b[^>]*anim=aiDesignSystems/);
+  assert.match(page, /data-visualzzz-avoid/);
+});
+
+test('all three engines are offered', () => {
+  const concierge = read('js/recipes/concierge.js');
+  for (const engine of ['device', 'claude', 'jev']) assert.match(concierge, new RegExp(`value:"${engine}"`));
 });

@@ -6,7 +6,8 @@ owners:
   - Brad Frost
   - Ian Frost
 last_updated: 2026-12-01
-amendments: []
+amendments:
+  - "2026-12-01: the visualization banner moved from non-goal to goal. It was found: the course site's hero runs it (ed-r-visualzzz, anim=aiDesignSystems). Brad named it as part of the experience on 2026-12-01."
 ---
 
 # FEATURE-SPEC.md — The Jev + Claude resources experience on main (#71)
@@ -37,11 +38,11 @@ Students of the AI & Design Systems course and anyone who lands on resources.aia
 - Lesson cards show the real published thumbnail for every lesson that has one.
 - A visitor can choose who reads their question (on-device, Jev, or Claude) and can see which one answered, how long it took, and why they are seeing the view.
 - The page that ships is the one Brad has been building, not a reinterpretation of it.
+- The banner carries the AI & Design Systems visualization behind the question (amended 2026-12-01): `ed-r-visualzzz` with the course site's tuned `aiDesignSystems` share URL in the band's `background` slot, masked so the type always sits on the flat knockout surface.
 - With JavaScript off, or with Jev and Claude unavailable, the page still works: the collection renders and the on-device engine answers.
 
 ## 4. Non-goals
 
-- **The page banner with the AI & Design Systems visualization behind it.** It could not be found in this repo, its stashes, or the worktrees on 2026-12-01. It gets its own issue once Brad says where it lives.
 - **The bottom-right hover "click to copy" prompter.** Brad asked for it to be removed; it is not carried over.
 - Runtime theme switching (`scripts/build-themes.js`, `css/themes.generated.css`), the pixels demo, and the chameleon conductor. Not part of the experience at `c884ef5`'s homepage.
 - Converging the renderer onto `eddie-render` and the `a2ui-eddie` contract that #67 used. Worth doing; filed as a follow-up, not done here.
@@ -117,7 +118,7 @@ WCAG 2.1 AA baseline. Specific attention:
 
 1. **RESOLVED (Brad, 2026-12-01, decision card): Jev and Claude are live for the public wherever the Netlify keys are set.** Original question: Are Jev and Claude live for the public on day one, or does production ship on-device only with the two engines shown once the keys, a raised function timeout, and a durable rate limit are in place? Live engines spend Brad's API money per question from anyone on the internet. The build supports either; the default in this spec is that an engine without a key in the Netlify env is simply not offered.
 2. **Lesson cards link to Thinkific lessons that non-students can't open** (#61). Ship as is, or does the card say "for students" first?
-3. **Where does the visualization banner live?** Not blocking this branch.
+3. **RESOLVED 2026-12-01:** the visualization is Eddie's `ed-r-visualzzz` running `aiDesignSystems`, as on aianddesign.systems. The original banner markup was never committed, so this branch recomposes it; Brad confirms on the preview.
 
 ## 11. Success criteria
 

@@ -1,150 +1,133 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {spawn} from 'node:child_process';
-import intelLoader from '../_data/intel.js';
-import {localPlan, retrieve, validateInput, validatePlan, EXAMPLES} from '../js/adaptive/plan.mjs';
-import {compile} from '../js/adaptive/compile.mjs';
-import {chartFor} from '../js/adaptive/ranking.mjs';
-import {compose} from '../scripts/demo/providers.mjs';
+import {composeSpec, validateRemoteSpec, hydrate, FALLBACK_CATALOG} from '../js/intent-engine.js';
+import {composeWithJev, handler} from '../netlify/functions/compose.mjs';
 
-const intel = intelLoader();
-const catalog = JSON.parse(readFileSync(new URL('../_data/renderCatalog.json', import.meta.url)));
-const deps = {intel, catalog, env:{}};
-const response = data => ({ok:true,json:async()=>data});
-const claudeResponse = plan => response({model:'test-model',content:[{type:'text',text:JSON.stringify(plan)}]});
-
-test('five user intentions produce distinct, validated Eddie trees', () => {
-  const expected = ['Timeline','Table','Tabs','Heading','BarChart'];
-  EXAMPLES.forEach((query, i) => {
-    const message = compile(localPlan(query,'',intel),intel,query,catalog);
-    assert.ok(message.createSurface.components.some(c => c.component === expected[i]), query);
-  });
-});
-
-test('freeform terms and unknown topics are handled without scripted matching', () => {
-  assert.ok(localPlan('Please explain model context protocol to me','engineer',intel).sections.length);
-  const plan = localPlan('aardvark veterinary dentistry','designer',intel);
-  assert.equal(plan.sections.length, 0);
-  assert.match(plan.summary,/No strong match/);
-  assert.equal(localPlan('How many cats are there?','',intel).sections.length,0);
-  for (const query of ['Chart MCP resources by type', 'Count resources by month in 2026']) {
-    const plan = localPlan(query,'',intel);
-    assert.deepEqual(plan.sections[0].ids,[]);
-    assert.doesNotThrow(()=>compile(plan,intel,query,catalog));
+const intel = {
+  catalog:{nodes:FALLBACK_CATALOG.map(node=>({node}))},
+  counts:{resources:4,lessons:3,terms:1,essential:0},
+  resources:Array.from({length:4},(_,i)=>({id:`r${i}`, title:`MCP server ${i}`, tags:['mcp'], type:'tool', created:`2026-01-0${i+1}`,url:`https://example.com/${i}`})),
+  lessons:Array.from({length:3},(_,i)=>({id:`l${i}`, title:`MCP lesson ${i}`, chapter:`Chapter ${i}`, tags:['mcp'], presenters:[], url:`https://example.com/lesson-${i}`})),
+  terms:[{slug:'mcp',term:'MCP',definition:'A protocol',aliases:[],lessons:[]}],
+};
+const nodes = spec => spec.messages.find(m=>m.surfaceUpdate).surfaceUpdate.components;
+const remote = (ask='Compare MCP tools') => {
+  const spec = composeSpec({ask,intel});
+  spec.engine={kind:'claude', label:'Claude',detail:'Test fixture'};
+  spec.reasoning=spec.reasoning.slice(0,6);
+  return spec;
+};
+test('existing local composer retains comparison, course path, chart and latest shapes',()=>{
+  for (const [ask,shape] of [['Compare MCP tools','compare'],['MCP learning path','path'],['Chart resources by type','chart'],["What’s new in MCP?",'latest']]) {
+    // Straight apostrophe is the original prototype vocabulary.
+    assert.equal(composeSpec({ask:ask.replace('’',"'"),intel}).shape,shape);
   }
 });
-
-test('input rejects malformed requests and unbounded prompts', () => {
-  for (const input of [null, {}, {query:''}, {query:'x'.repeat(1001)}, {query:'MCP', lens:'__proto__'}, {query:'MCP',engine:'other'}]) assert.throws(()=>validateInput(input));
+test('remote validator retains known shapes and hydrates only corpus records',()=>{
+  const spec=remote();
+  spec.messages.find(m=>m.dataModelUpdate).dataModelUpdate.contents={resources:{r0:{title:'Fake'}}};
+  const result=hydrate(validateRemoteSpec(spec,intel),intel);
+  assert.equal(result.messages.find(m=>m.dataModelUpdate).dataModelUpdate.contents.resources.r0.title,'MCP server 0');
 });
-
-test('untrusted plans cannot add nodes, props, URLs, or fabricated IDs', () => {
-  const base = {summary:'Test',sections:[{kind:'table',heading:'Test',ids:[intel.resources[0].id]}]};
-  for (const mutate of [p=>p.html='<script/>', p=>p.sections[0].kind='script', p=>p.sections[0].href='https://evil.example', p=>p.sections[0].ids=['fabricated']]) {
-    const plan = structuredClone(base); mutate(plan); assert.throws(()=>validatePlan(plan,intel));
-  }
-  const unsafeIntel = structuredClone(intel); unsafeIntel.resources[0].url='javascript:alert(1)';
-  assert.throws(()=>compile(base,unsafeIntel,'MCP',catalog), /unsafe/);
+test('unknown nodes, cyclic roots, duplicate IDs and invented records are rejected',()=>{
+  for (const change of [
+    s=>nodes(s)[1].component='script',
+    s=>nodes(s)[0].children[0]='root',
+    s=>nodes(s)[1].id='root',
+    s=>nodes(s).find(n=>n.component==='table').props.items=['invented'],
+    s=>nodes(s)[1].children=['root'],
+  ]) { const spec=remote(); change(spec); assert.throws(()=>validateRemoteSpec(spec,intel)); }
 });
-
-test('chart values are computed from dated source records and ignore invalid dates', () => {
-  const chart = chartFor('Count resources by type in 2026',{resources:[
-    {created:'2026-02-01',type:'Article'}, {created:'2026-02-02',type:'Article'},
-    {created:'2025-02-01',type:'Video'}, {created:'broken',type:'Video'},
-  ]});
-  assert.deepEqual(chart.labels,['Article']); assert.deepEqual(chart.datasets[0].values,[2]);
+test('chart numbers are recomputed, including course chapters',()=>{
+  const spec=remote('How many course lessons per chapter?');
+  const chart=nodes(spec).find(n=>n.component==='barChart');
+  chart.props.datasets=[{values:[9999]}];
+  validateRemoteSpec(spec,intel);
+  assert.deepEqual(chart.props.datasets[0].values,[1,1,1]);
+  assert.match(chart.props.heading,/lessons/i);
 });
-
-test('recency paraphrases sort the collection even when its newest record is old', () => {
-  const oldIntel={...intel,resources:intel.resources.map(r=>({...r,created:'2000-01-01'}))};
-  for (const query of ['latest resources','Show me the latest resources','What resources were added most recently?','Catch me up on recent additions']) {
-    assert.equal(retrieve(query,'',oldIntel).resources.length,24,query);
-    assert.equal(localPlan(query,'',oldIntel).sections[0].kind,'resourceTimeline');
-  }
-});
-
-test('topic charts filter records and use UTC at year boundaries', () => {
-  const before=process.env.TZ;
-  process.env.TZ='America/New_York';
-  try {
-    const chart=chartFor('Chart MCP resources by type in 2026',{resources:[
-      {created:'2026-01-01',type:'Article',tags:['mcp'],title:'MCP'},
-      {created:'2026-01-01',type:'Video',tags:['tokens'],title:'Tokens'},
-    ]});
-    assert.deepEqual(chart.labels,['Article']); assert.deepEqual(chart.datasets[0].values,[1]);
-    assert.match(chart.heading,/MCP/);
-  } finally { if(before === undefined) delete process.env.TZ; else process.env.TZ=before; }
-});
-
-test('timeline records are chronological, and text stays text in wire output', () => {
-  const message = compile({summary:'<img src=x onerror=alert(1)>',sections:[{kind:'resourceTimeline',heading:'Recent',ids:intel.resources.slice(-3).map(r=>r.id)}]},intel,'recent',catalog);
-  assert.ok(message.createSurface.components.some(c=>c.component==='Text' && c.text.startsWith('<img')));
-  assert.ok(!message.createSurface.components.some(c=>c.component==='img'));
-});
-
-test('on-device composition never calls a provider', async () => {
-  const result = await compose({query:'MCP',engine:'device'},{...deps,fetchImpl:()=>{throw new Error('Network forbidden');}});
-  assert.equal(result.provenance.engine,'device'); assert.equal(result.provenance.fallback,null);
-});
-
-test('Claude uses real provider output and records provenance', async () => {
-  const plan = {summary:'A grounded comparison',sections:[{kind:'table',heading:'MCP links',ids:[intel.resources[0].id]}]};
-  const result = await compose({query:'Compare MCP',engine:'claude'}, {...deps,env:{ANTHROPIC_API_KEY:'test'},fetchImpl:async(url,request)=>{
-    assert.equal(url,'https://api.anthropic.com/v1/messages'); assert.equal(request.headers['x-api-key'],'test'); return claudeResponse(plan);
+test('Jev uses the existing composer and explicit lens wins',async()=>{
+  let request;
+  const spec=await composeWithJev({ask:'MCP',lens:'skeptic',intel,fetchImpl:async(url,init)=>{
+    request=JSON.parse(init.body);
+    return {ok:true,json:async()=>({model:'jev-fixture',answers:{presentation:{choice:'compare',confidence:.94},perspective:{choice:'designer',confidence:.99}}})};
   }});
-  assert.deepEqual(result.plan,plan); assert.equal(result.provenance.engine,'claude'); assert.equal(result.provenance.modelConfidence,null);
+  assert.equal(request.state.explicitLens,'skeptic');
+  assert.equal(spec.lens,'skeptic');
+  assert.equal(spec.shape,'compare');
+  assert.equal(spec.engine.kind,'jev');
+  assert.equal(nodes(spec).filter(n=>n.component==='table').length,1);
 });
-
-test('missing key, invalid JSON, invented IDs, HTTP failure, and timeout retain local view', async () => {
-  const attempts = [
-    {env:{}},
-    {fetchImpl:async()=>response({content:[{type:'text',text:'not json'}]})},
-    {fetchImpl:async()=>claudeResponse({summary:'Wrong',sections:[{kind:'table',heading:'Fake',ids:['fake']}]})},
-    {fetchImpl:async()=>({ok:false,status:429})},
-    {signal:AbortSignal.abort(),fetchImpl:async()=>{throw new Error('abort');}},
-  ];
-  for (const attempt of attempts) {
-    const result = await compose({query:'MCP',engine:'claude'}, {...deps,env:{ANTHROPIC_API_KEY:'test'},...attempt});
-    assert.equal(result.provenance.engine,'device'); assert.ok(result.provenance.fallback); assert.ok(result.plan.sections.length);
+test('Jev rejects low confidence, invalid choices and failed providers',async()=>{
+  for(const answer of [{choice:'path',confidence:.2},{choice:'script',confidence:1},{choice:'chart',confidence:2}]){
+    await assert.rejects(composeWithJev({ask:'MCP',intel,fetchImpl:async()=>({ok:true,json:async()=>({answers:{presentation:answer}})})}));
   }
+  await assert.rejects(composeWithJev({ask:'MCP',intel,fetchImpl:async()=>({ok:false,status:503})}));
+});
+test('Jev unsupported decision yields the existing honest empty state',async()=>{
+  const spec=await composeWithJev({ask:'MCP',intel,fetchImpl:async()=>({ok:true,json:async()=>({answers:{presentation:{choice:'none',confidence:.9}}})})});
+  assert.equal(spec.shape,'none');
+  assert.ok(nodes(spec).some(n=>n.component==='note'));
+});
+test('compose endpoint rejects invalid methods and malformed requests',async()=>{
+  assert.equal((await handler({httpMethod:'GET'})).statusCode,405);
+  assert.equal((await handler({httpMethod:'POST',body:'{'})).statusCode,400);
+  assert.equal((await handler({httpMethod:'POST',body:JSON.stringify({engine:'other'})})).statusCode,400);
 });
 
-test('Jev uses JEV_API_KEY and explicit lens wins over inferred perspective', async () => {
-  const result = await compose({query:'MCP',engine:'jev',lens:'engineer'}, {...deps,env:{JEV_API_KEY:'test-jev'},fetchImpl:async(url,request)=>{
-    assert.equal(request.headers.Authorization,'Bearer test-jev');
-    return response({model:'jev-test',answers:{presentation:{choice:'table',confidence:0.9},perspective:{choice:'designer',confidence:1}}});
+const NOW = Date.parse('2026-10-27T12:00:00Z');
+const datedIntel = {...intel, revision:'fixture-revision', resources:[
+  { ...intel.resources[0], id:'august', created:'2026-08-05T12:00:00Z'},
+  { ...intel.resources[0], id:'before', created:'2026-09-27T23:59:59Z'},
+  { ...intel.resources[0], id:'boundary', created:'2026-09-28T00:00:00Z'},
+  { ...intel.resources[0], id:'october', created:'2026-10-19T12:00:00Z'},
+  { ...intel.resources[0], id:'future', created:'2026-10-28T00:00:00Z'},
+]};
+import {resolveDateWindow, scopeIntel} from '../js/intent-engine.js';
+test('screenshot question uses real last-30-days boundaries, without demo rewriting',()=>{
+  const ask='What did I miss in the last month?';
+  const spec=composeSpec({ask,intel:datedIntel,now:NOW});
+  assert.equal(spec.ask,ask);
+  assert.equal(spec.shape,'latest');
+  assert.equal(spec.evaluation.window.start,'2026-09-28');
+  assert.equal(spec.evaluation.window.end,'2026-10-28');
+  assert.deepEqual(nodes(spec).find(n=>n.component==='resourceTimeline').props.items,['october','boundary']);
+  assert.equal(spec.engine.modelCalled,false);
+  assert.equal(spec.evaluation.candidates.resources,2);
+  assert.equal(spec.evaluation.candidates.lessons,0);
+});
+test('calendar, named month, empty window and year boundaries are explicit',()=>{
+  assert.equal(resolveDateWindow('What changed last month?',NOW).end,'2026-10-01');
+  assert.equal(resolveDateWindow('What changed last month?',Date.parse('2027-01-10')).start,'2026-12-01');
+  assert.equal(resolveDateWindow('Show entries in September 2026',NOW).start,'2026-09-01');
+  assert.equal(resolveDateWindow('Resources in 2025',NOW).end,'2026-01-01');
+  const empty=composeSpec({ask:'What was added today?',intel:datedIntel,now:NOW});
+  assert.equal(empty.shape,'none');
+  assert.match(empty.summary,/No matching entries/);
+  assert.equal(scopeIntel('Resources this month',datedIntel,NOW).intel.resources.length,1);
+});
+test('remote date-scoped result cannot sneak an August ID into October results',()=>{
+  const spec=composeSpec({ask:'What did I miss in the last month?',intel:datedIntel,now:NOW});
+  spec.engine={kind:'claude',label:'Claude',detail:'Fixture'};
+  validateRemoteSpec(spec,datedIntel);
+  nodes(spec).find(n=>n.component==='resourceTimeline').props.items.push('august');
+  assert.throws(()=>validateRemoteSpec(spec,datedIntel));
+});
+test('live Jev receipt preserves the literal query and filters records after typed choice',async()=>{
+  let sent;
+  const spec=await composeWithJev({ask:'What did I miss in the last month?',intel:datedIntel,now:NOW,runId:'fixture-run',fetchImpl:async(url,request)=>{
+    sent=JSON.parse(request.body);
+    return {ok:true,headers:new Headers({'x-request-id':'provider-fixture'}),json:async()=>({model:'jev-fixture',answers:{presentation:{choice:'latest',confidence:.97},perspective:{choice:'none',confidence:1}}})};
   }});
-  assert.equal(result.provenance.engine,'jev'); assert.equal(result.provenance.effectiveLens,'engineer');
-  assert.equal(result.plan.sections[0].kind,'table');
+  assert.equal(sent.state.question,spec.ask);
+  assert.equal(sent.state.dateWindow.start,'2026-09-28');
+  assert.equal(spec.engine.modelCalled,true);
+  assert.equal(spec.engine.providerResponseId,'provider-fixture');
+  assert.equal(spec.evaluation.runId,'fixture-run');
+  assert.equal(spec.evaluation.decisions.presentation.choice,'latest');
+  assert.equal(spec.evaluation.selected.resources,2);
+  assert.match(spec.evaluation.validation,/Passed/);
 });
-
-test('Auto falls from low-confidence Jev through Claude and exposes both steps', async () => {
-  const result = await compose({query:'MCP',engine:'auto'}, {...deps,env:{JEV_API_KEY:'test',ANTHROPIC_API_KEY:'test'},fetchImpl:async url=>url.includes('typesafe')
-    ? response({model:'jev-test',answers:{presentation:{choice:'table',confidence:0.2}}})
-    : claudeResponse(localPlan('MCP','',intel))});
-  assert.equal(result.provenance.engine,'claude'); assert.deepEqual(result.provenance.path,['device','jev','claude']);
-  assert.match(result.provenance.fallback,/confidence/);
-});
-
-test('real local server serves site, validates input, fences origins, and supports device API', async () => {
-  const port = 18988;
-  const child = spawn(process.execPath,['scripts/demo/server.mjs'], {cwd:new URL('../',import.meta.url),env:{...process.env,DEMO_PORT:String(port),ANTHROPIC_API_KEY:'',JEV_API_KEY:''},stdio:['ignore','pipe','pipe']});
-  try {
-    await new Promise((resolve,reject)=>{
-      const timeout=setTimeout(()=>reject(new Error('Server startup timed out')),8000);
-      child.stdout.on('data',data=>{if(data.toString().includes('Resources demo:')) {clearTimeout(timeout);resolve();}});
-      child.on('error',reject); child.on('exit',code=>{clearTimeout(timeout);reject(new Error(`Server exited ${code}`));});
-    });
-    const url=`http://127.0.0.1:${port}`;
-    assert.equal((await fetch(url)).status,200);
-    assert.deepEqual(await (await fetch(`${url}/api/capabilities`)).json(),{claude:false,jev:false});
-    const post = (body,headers={})=>fetch(`${url}/api/compose`,{method:'POST',headers:{'content-type':'application/json',...headers},body});
-    assert.equal((await post('{}')).status,400);
-    assert.equal((await post('x')).status,400);
-    assert.equal((await post('x'.repeat(9000))).status,413);
-    assert.equal((await post('{}',{origin:'https://other.example'})).status,403);
-    const result=await (await post(JSON.stringify({query:'MCP',engine:'device'}))).json();
-    assert.equal(result.provenance.engine,'device'); assert.ok(result.message.createSurface.components.length);
-  } finally { child.kill(); }
+test('null and array request bodies return 400',async()=>{
+  for(const body of ['null','[]']) assert.equal((await handler({httpMethod:'POST',body})).statusCode,400);
 });
