@@ -5,8 +5,55 @@ branch: feature/33-rails-visual-sibling
 owners:
   - Brad Frost
   - Ian Frost
-last_updated: 2026-11-25
+last_updated: 2026-11-30
 amendments:
+  - date: 2026-11-30
+    author: Brad Frost
+    summary: |
+      Asked in the project thread, with a sketch: "Kill the connector between
+      the card and the eddie-brain repo", replace the noisy "Revise and check
+      again" loops with "a recycle type bi-directional arrow" (here first, then
+      proposed for Eddie), eddie-brain on its own line with descriptions
+      left-aligned and boxes centred, boxes that "open up in place", and "lose
+      the left-to-right pan" on the run beat for one smooth zoom out. Steps
+      lead only to the brain's files; the files are wired to the packages.
+  - date: 2026-11-30
+    author: Brad Frost
+    summary: |
+      Asked in the project thread: "The dots shouldn't be dots. All of these
+      things have descriptions that I want to be able to show/hide on click.
+      ... AI dev/concepts, the eddie layer, and bfw-process layers should each
+      have their own section." Present mode drops the circle nodes and shows
+      the lab's own sections around the stage instead: AI dev concepts above
+      the pipeline, the Eddie layer and bfw-process below it, with every word
+      kept. Each item's name shows or hides its description (D toggles all);
+      leaders run from the items a step uses to that step. Also drops the
+      level title block so the stage fits one screen ("this is dead weight").
+  - date: 2026-11-30
+    author: Brad Frost
+    summary: |
+      Asked in the project thread: "Give this a shot at rebuilding using the
+      new eddie-diagram language. DO NOT change or remove any of the content
+      of the cards; merely change the presentation and UI around it. I'd like
+      this to be an engaging, animated, built-in presentation that people can
+      clearly understand." Adds Present mode (Present button, P, ?present):
+      the lab's own card DOM on a camera stage, drawn per docs/DIAGRAMS.md:
+      category colour with a key in words, one directed edge colour, curved
+      loops, quiet leaders from system nodes (ed-shape) to the steps that use
+      them, ed-viz-legend, and viz motion tokens (draw, appear, step, pulse,
+      travel). Each level builds intro → one card per beat → changed cards →
+      the whole process running. Previous/Next only, no autoplay; reduced
+      motion shows end states. Lab mode is unchanged apart from the button.
+  - date: 2026-11-30
+    author: Brad Frost
+    summary: |
+      Asked in the project thread: "everything that we've been exploring needs
+      to be reverted back to the version where it's just the cards." Items 1-3
+      of the 2026-11-25 amendment (presentation view, eddie-diagrams-style
+      pipeline, beat-by-beat builds) are withdrawn; the lab returns to its
+      2026-10-28 cards-only state. Item 4 stands: the lab is the lesson at
+      /demos/keep-ai-on-the-rails/. Eddie moves to 0.81.0 so the diagram can be
+      rebuilt gradually with ed-diagram and Eddie's viz language (docs/DIAGRAMS.md).
   - date: 2026-11-25
     author: Brad Frost
     summary: |

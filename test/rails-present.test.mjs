@@ -1,86 +1,74 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import {
-	buildSteps, shownAt, newAt, firstStepOfLevel, clampStep,
-	presentFromSearch, stepForKey, visiblePipeline, visibleLoops, visibleUses,
-} from "../js/recipes/rails-present-state.mjs";
+import { beatsFor, onStage, stepFrom, clampBeat, spread } from "../js/recipes/rails-present-beats.mjs";
 
-const lab = createRequire(import.meta.url)("../_data/railsLab.js");
-const { presentation } = lab;
-const steps = buildSteps(presentation.levels, presentation.flowLabel);
-const nodes = presentation.lanes.flatMap(lane => lane.nodes);
-const pipeline = presentation.lanes.find(lane => lane.id === "pipeline").nodes;
-const last = steps.length - 1;
+const require = createRequire(import.meta.url);
+const present = require("../_data/railsPresent.js");
+const lab = require("../_data/railsLab.js");
 
-test("every level has beats and ends on a flow beat", () => {
-	assert.equal(presentation.levels.length, lab.rungs.length);
-	for (let level = 0; level < presentation.levels.length; level++) {
-		const own = steps.filter(s => s.level === level);
-		assert.ok(own.length >= 2, `level ${level} has no beats`);
-		assert.equal(own.at(-1).kind, "flow");
-		assert.ok(own.slice(0, -1).every(s => s.kind === "add" && s.add.length > 0));
+// The pipeline as the lab renders it, in order (demos/keep-ai-on-the-rails.njk).
+const items = [
+	{ key: "entry", in: 0 }, { key: "specification", in: 5 },
+	{ key: "s1", in: 2 }, { key: "s2", in: 1 }, { key: "s3", in: 2 }, { key: "generate", in: 0, out: 3 },
+	{ key: "s4", in: 3 }, { key: "s5", in: 4 }, { key: "s6", in: 4 }, { key: "output-preview", in: 0 },
+	{ key: "s7", in: 0 }, { key: "s8", in: 5 }, { key: "s9", in: 5 }, { key: "output-final", in: 5 }, { key: "feedback", in: 6 },
+];
+
+test("every level opens with an intro and ends with the whole process running", () => {
+	for (let rung = 0; rung <= 6; rung++) {
+		const beats = beatsFor(rung, items);
+		assert.equal(beats[0].kind, "intro");
+		assert.equal(beats.at(-1).kind, "run");
 	}
 });
 
-test("every node arrives on exactly one beat, and every beat names real nodes", () => {
-	const ids = new Set(nodes.map(n => n.id));
-	assert.equal(ids.size, nodes.length, "duplicate node id");
-	const arrivals = steps.flatMap(s => s.add);
-	for (const id of arrivals) assert.ok(ids.has(id), `beat adds unknown ${id}`);
-	assert.equal(new Set(arrivals).size, arrivals.length, "a node arrives twice");
-	for (const id of ids) assert.ok(arrivals.includes(id), `${id} never arrives`);
+test("level 1 builds the prompted loop one card at a time", () => {
+	assert.deepEqual(beatsFor(0, items).filter(b => b.kind === "add").map(b => b.key), ["generate", "output-preview", "s7"]);
+	// The prompt card is in place from the first beat, so the stage never opens blank.
+	assert.deepEqual(onStage(0, 0, items), ["entry"]);
+	assert.deepEqual(onStage(0, 1, items), ["entry", "generate"]);
 });
 
-test("nodes arrive at the same level the lab shows them", () => {
-	const labLevel = new Map([
-		...lab.concepts.map(c => [c.id, c.rungIn]),
-		...lab.stations.map(s => [s.id, s.in]),
-		...lab.files.map(f => [f.id, f.rungIn]),
-		...lab.packages.map(p => [p.id, p.rungIn]),
-		["specification", 5], ["output-final", 5], ["feedback", 6], ["cfg-process", 5],
-		["entry", 0], ["generate", 0], ["output-preview", 0],
-	]);
-	for (const s of steps) for (const id of s.add) {
-		if (labLevel.has(id)) assert.equal(s.level, labLevel.get(id), `${id} arrives at level ${s.level + 1}`);
+test("a later level keeps earlier cards on stage and points at the cards whose words change", () => {
+	assert.deepEqual(onStage(1, 0, items), ["entry", "generate", "output-preview", "s7"]);
+	assert.deepEqual(beatsFor(1, items).find(b => b.kind === "change").keys, ["generate", "output-preview", "s7"]);
+	// Compose replaces Generate at level 4.
+	assert.ok(!onStage(3, 9, items).includes("generate"));
+	assert.ok(onStage(3, 9, items).includes("s4"));
+});
+
+test("every card the lab shows at level 7 is on stage by the run beat", () => {
+	const all = onStage(6, 99, items);
+	assert.deepEqual(all, items.filter(i => i.out === undefined).map(i => i.key));
+});
+
+test("stepping crosses levels in both directions and stops at the ends", () => {
+	const last = beatsFor(0, items).length - 1;
+	assert.deepEqual(stepFrom(0, last, 1, items, 6), { rung: 1, beat: 0 });
+	assert.deepEqual(stepFrom(1, 0, -1, items, 6), { rung: 0, beat: last });
+	assert.equal(stepFrom(0, 0, -1, items, 6), null);
+	assert.equal(stepFrom(6, beatsFor(6, items).length - 1, 1, items, 6), null);
+	assert.equal(clampBeat("x", 4), 0);
+	assert.equal(clampBeat(9, 4), 3);
+});
+
+test("spread keeps nodes apart and in order", () => {
+	const xs = spread([100, 110, 120], 50, 0);
+	assert.ok(xs[1] - xs[0] >= 50 && xs[2] - xs[1] >= 50);
+});
+
+test("the presentation adds no copy: it names card categories and loops only", () => {
+	assert.deepEqual(Object.keys(present).sort(), ["categories", "categoryOf", "levels", "loops", "wires"]);
+	// Every connector joins a real eddie-brain file to real Eddie packages.
+	const files = new Set(lab.files.map(f => f.id)), packages = new Set(lab.packages.map(p => p.id));
+	for (const [file, pkgs] of Object.entries(present.wires)) {
+		assert.ok(files.has(file), file);
+		for (const pkg of pkgs) assert.ok(packages.has(pkg), pkg);
 	}
-});
-
-test("Generate gives way to Compose, and the last step shows everything else", () => {
-	const compose = steps.findIndex(s => s.add.includes("s4"));
-	assert.ok(shownAt(steps, compose - 1).has("generate"));
-	assert.ok(!shownAt(steps, compose).has("generate"));
-	const end = shownAt(steps, last);
-	assert.equal(end.size, nodes.length - 1);
-});
-
-test("newAt is only what the beat adds; flow beats add nothing", () => {
-	assert.deepEqual([...newAt(steps, 0)], ["entry"]);
-	for (const [i, s] of steps.entries()) if (s.kind === "flow") assert.equal(newAt(steps, i).size, 0);
-});
-
-test("URL and keys", () => {
-	assert.deepEqual(presentFromSearch("?present&step=3", steps), { present: true, step: 3 });
-	assert.deepEqual(presentFromSearch("?rung=2", steps), { present: false, step: 0 });
-	assert.equal(presentFromSearch("?present&step=999", steps).step, last);
-	assert.equal(clampStep("x", steps), 0);
-	assert.equal(stepForKey("ArrowRight", 0, steps), 1);
-	assert.equal(stepForKey(" ", 0, steps), 1);
-	assert.equal(stepForKey("ArrowLeft", 0, steps), 0);
-	assert.equal(stepForKey("End", 0, steps), last);
-	assert.equal(stepForKey("3", 0, steps), firstStepOfLevel(steps, 2));
-	assert.equal(stepForKey("8", 0, steps), null);
-	assert.equal(stepForKey("a", 0, steps), null);
-});
-
-test("edges only join nodes that are both on screen", () => {
-	const order = pipeline.map(n => n.id);
-	const early = shownAt(steps, firstStepOfLevel(steps, 1) - 1);
-	assert.deepEqual(visiblePipeline(order, early), ["entry", "generate", "output-preview", "s7"]);
-	assert.deepEqual(visibleLoops(presentation.loops, early).map(l => `${l.from}>${l.to}`), ["s7>generate"]);
-	const end = shownAt(steps, last);
-	assert.deepEqual(visibleLoops(presentation.loops, end).map(l => `${l.from}>${l.to}`), ["s5>s4", "s7>s4", "s8>s4", "feedback>s1"]);
-	const ids = new Set(nodes.map(n => n.id));
-	for (const edge of visibleUses(nodes, end)) assert.ok(ids.has(edge.to), `${edge.from} uses unknown ${edge.to}`);
-	assert.equal(visibleUses(nodes, early).length, 0);
+	// Colour means category, and every category is named in words for the key.
+	for (const c of present.categories) assert.match(c.variant, /^viz-\d+$/);
+	assert.ok(present.categories.every(c => c.label.length > 0));
+	// The levels are the lab's own words.
+	assert.deepEqual(present.levels.map(l => l.title), lab.rungs.map(r => r.title));
 });
