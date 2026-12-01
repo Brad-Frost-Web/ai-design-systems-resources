@@ -2195,6 +2195,7 @@ ed-main:has(> ed-band#concierge) {
 }
 ed-band#concierge {
   --ed-band-padding-block: var(--ed-theme-spacing-section);
+  --ed-c-band-scrim-strength: 75%;
 }
 .ed-r-c-hero {
   display: grid;
@@ -2537,10 +2538,10 @@ ed-band#concierge {
   font-size: var(--ed-theme-typography-body-sm-font-size, 0.875rem);
 }
 ed-band#concierge .ed-r-c-concierge__more {
-  --ed-theme-link-color-content-default: var(--ed-theme-link-color-content-knockout);
-  --ed-theme-link-color-content-hover: var(--ed-theme-link-color-content-knockout-hover);
-  --ed-theme-link-color-content-active: var(--ed-theme-link-color-content-knockout-active);
-  --ed-theme-link-color-content-visited: var(--ed-theme-link-color-content-knockout);
+  --ed-theme-link-color-content-default: var(--ed-theme-color-content-knockout);
+  --ed-theme-link-color-content-hover: var(--ed-theme-color-content-knockout);
+  --ed-theme-link-color-content-active: var(--ed-theme-color-content-knockout);
+  --ed-theme-link-color-content-visited: var(--ed-theme-color-content-knockout);
 }
 
 /*# sourceMappingURL=styles.css.map */

@@ -38,7 +38,7 @@ Students of the AI & Design Systems course and anyone who lands on resources.aia
 - Lesson cards show the real published thumbnail for every lesson that has one.
 - A visitor can choose who reads their question (on-device, Jev, or Claude) and can see which one answered, how long it took, and why they are seeing the view.
 - The page that ships is the one Brad has been building, not a reinterpretation of it.
-- The banner carries the AI & Design Systems visualization behind the question (amended 2026-12-01): `ed-r-visualzzz` with the course site's tuned `aiDesignSystems` share URL in the band's `background` slot, masked so the type always sits on the flat knockout surface.
+- The banner carries the AI & Design Systems visualization behind the question (amended 2026-12-01): `ed-r-visualzzz` with the course site's tuned `aiDesignSystems` share URL in the band's `background` slot, behind `ed-band`'s `scrim` so the type reads at every frame (masking hid the visual in a band this short).
 - With JavaScript off, or with Jev and Claude unavailable, the page still works: the collection renders and the on-device engine answers.
 
 ## 4. Non-goals

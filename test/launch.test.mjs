@@ -24,10 +24,10 @@ test('pages are canonical on the resources domain, not the course site', () => {
   assert.doesNotMatch(head, /Tokens Course/);
 });
 
-test('the homepage banner carries the AI & Design Systems visualization, masked', () => {
+test('the homepage banner carries the AI & Design Systems visualization behind a scrim', () => {
   const page = read('index.html');
-  assert.match(page, /<ed-r-visualzzz slot="background"[^>]*\bmask\b[^>]*anim=aiDesignSystems/);
-  assert.match(page, /data-visualzzz-avoid/);
+  assert.match(page, /<ed-band id="concierge" scrim>/);
+  assert.match(page, /<ed-r-visualzzz slot="background"[^>]*anim=aiDesignSystems/);
 });
 
 test('all three engines are offered', () => {

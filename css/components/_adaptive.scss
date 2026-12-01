@@ -72,6 +72,8 @@ ed-main:has(> ed-band#concierge) {
 // The banner needs room for the visualization to show around the type (#71).
 ed-band#concierge {
 	--ed-band-padding-block: var(--ed-theme-spacing-section);
+	// A stronger wash than the 65% default: small type and form controls sit on it.
+	--ed-c-band-scrim-strength: 75%;
 }
 
 // ---------------------------------------------------------------------------
@@ -496,12 +498,13 @@ ed-band#concierge {
 	font-size: var(--ed-theme-typography-body-sm-font-size, 0.875rem);
 }
 
-// The concierge sits on the banner's knockout surface (#71). ed-show-hide has
-// no `knockout` to forward to its link button (filed upstream), so re-point
-// the link colours it reads to their knockout counterparts. Tokens only.
+// The concierge sits on the banner's scrim (#71). ed-show-hide has no
+// `knockout` to forward to its link button (filed upstream, #74), and the
+// knockout link colour is too close to the visualization's oranges, so the
+// link takes the knockout content colour. Tokens only.
 ed-band#concierge .ed-r-c-concierge__more {
-	--ed-theme-link-color-content-default: var(--ed-theme-link-color-content-knockout);
-	--ed-theme-link-color-content-hover: var(--ed-theme-link-color-content-knockout-hover);
-	--ed-theme-link-color-content-active: var(--ed-theme-link-color-content-knockout-active);
-	--ed-theme-link-color-content-visited: var(--ed-theme-link-color-content-knockout);
+	--ed-theme-link-color-content-default: var(--ed-theme-color-content-knockout);
+	--ed-theme-link-color-content-hover: var(--ed-theme-color-content-knockout);
+	--ed-theme-link-color-content-active: var(--ed-theme-color-content-knockout);
+	--ed-theme-link-color-content-visited: var(--ed-theme-color-content-knockout);
 }

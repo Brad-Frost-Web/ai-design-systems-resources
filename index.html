@@ -8,21 +8,21 @@ eddie-template: none — the concierge band and adaptive stage are project-local
 	{# Hero band: centered prompt + one field. The engine composes below.  #}
 	{# ------------------------------------------------------------------ #}
 	{#- The banner: the AI & Design Systems visualization (the one the course
-	    site's hero runs, aianddesign.systems) behind the question. `mask` carves
-	    the animation out from behind everything marked data-visualzzz-avoid, so
-	    the type's contrast is against the knockout surface at every frame (hence
-	    variant="knockout": light type on the embed's dark backdrop);
-	    reduced motion gets a settled still (ed-r-visualzzz owns both). -#}
-	<ed-band id="concierge" variant="knockout">
-		<ed-r-visualzzz slot="background" ratio="fill" mask configUrl="https://visualzzz.bradfrost.com/?anim=aiDesignSystems&amp;g.borderEnabled=false&amp;p.thickness=1.25&amp;p.fillAlpha=0.5&amp;p.breathe=0.2&amp;p.fanSpread=0.35"></ed-r-visualzzz>
+	    site's hero runs, aianddesign.systems) behind the question. `scrim` lays
+	    the knockout wash between the animation and the type and sets knockout
+	    content colour, so the type reads at every frame; masking was tried and
+	    hid the visual in a band this short (#71). ed-r-visualzzz gives reduced
+	    motion a settled still. -#}
+	<ed-band id="concierge" scrim>
+		<ed-r-visualzzz slot="background" ratio="fill" configUrl="https://visualzzz.bradfrost.com/?anim=aiDesignSystems&amp;g.borderEnabled=false&amp;p.thickness=1.25&amp;p.fillAlpha=0.5&amp;p.breathe=0.2&amp;p.fanSpread=0.35"></ed-r-visualzzz>
 		<ed-layout-container class="ed-u-padding-top-md ed-u-padding-bottom-sm">
-			<div class="ed-r-c-hero" data-visualzzz-avoid>
+			<div class="ed-r-c-hero">
 				<ed-heading enhance variant="headline-lg"><h1>Get help with AI &amp; Design Systems!</h1></ed-heading>
 				<ed-text-passage size="sm">
 					<p>Ask questions and we'll surface the most helpful resources across {{ resources.length }} links, {{ lessons.length }} course videos, and {{ glossary.length }} glossary terms.</p>
 				</ed-text-passage>
 			</div>
-			<ed-r-c-concierge data-visualzzz-avoid="box"></ed-r-c-concierge>
+			<ed-r-c-concierge></ed-r-c-concierge>
 		</ed-layout-container>
 	</ed-band>
 
