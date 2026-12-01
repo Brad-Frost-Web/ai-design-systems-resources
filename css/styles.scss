@@ -18,11 +18,6 @@
 @use "components/glossary" as *;
 @use "components/resource-tags" as *;
 @use "components/resource-category-list" as *;
+@use "components/adaptive" as *;
 
 // Special
-
-// Project-local composition: readable disclosure for generated wire messages.
-.ed-r-adaptive-resources pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}

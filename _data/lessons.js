@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const matter = require("gray-matter");
+const thumbnails = require("./lessonThumbnails.json");
 
 /**
  * Loads course lessons from per-lesson markdown files in _data/lessons/.
@@ -10,8 +11,9 @@ const matter = require("gray-matter");
  * body. Transcripts never land here — the course is the product; this is the
  * index that lets the site point students at the right video.
  *
- * Snapshot restored from archive/design-13-chameleon-resources.
- * Only published lesson pointers are included; no transcript ingestion runs here.
+ * Files are written by scripts/sync-lessons.js from the Notion
+ * "AI & Design Systems Transcripts" database (only rows with a Thinkific URL,
+ * i.e. published lessons).
  */
 module.exports = function () {
 	const dir = path.join(__dirname, "lessons");
@@ -31,6 +33,8 @@ module.exports = function () {
 			chapterNumber: Number.isFinite(chapterNumber) ? chapterNumber : null,
 			url: data.url || null,
 			notionId: data.notionId || null,
+			// Stable Notion identity survives title/slug changes and lesson syncs.
+			thumbnail: thumbnails.lessons[String(data.notionId || "").replace(/-/g, "")]?.thumbnail || null,
 			created: data.created || null,
 			presenters: data.presenters || [],
 			tags: data.tags || [],

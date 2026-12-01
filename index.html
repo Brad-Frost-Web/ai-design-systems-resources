@@ -1,37 +1,63 @@
 ---
 layout: base.njk
-eddie-template: ed-p-grid
+eddie-template: none — the concierge band and adaptive stage are project-local recipes (#71); no ed-p-* template composes them
 ---
 <ed-main>
-	<ed-r-page-banner>
-		<ed-heading slot="heading" tagName="h1" variant="title-default" enhance><h1>Find your way through AI &amp; design systems</h1></ed-heading>
-		<ed-text-passage><p>Ask a question. Explore a learning path, compare resources, or see what’s new.</p></ed-text-passage>
-	</ed-r-page-banner>
-	<ed-layout-container class="ed-u-padding-top-xl ed-u-padding-bottom-xl">
-		<ed-stack gap="section" class="ed-r-adaptive-resources">
-			<ed-section>
-				<ed-stack id="adaptive-controls" gap="block" hidden>
-					<ed-single-field-form type="search" showClear required id="resource-question" fieldId="question" label="What would you like to explore?" placeholder="e.g. How can I make my design system AI-ready?" buttonText="Build my view"></ed-single-field-form>
-					<ed-toolbar behavior="responsive">
-						<ed-select-field slot="left" id="generation-lens" label="Your perspective"></ed-select-field>
-						<ed-select-field slot="right" id="generation-engine" label="Engine"></ed-select-field>
-					</ed-toolbar>
-					<ed-cluster id="generation-examples" gap="inline" aria-label="Example questions"></ed-cluster>
-					<ed-text-passage size="sm"><p id="engine-availability"></p></ed-text-passage>
-				</ed-stack>
-				<ed-text-passage><p id="generation-status" role="status" aria-live="polite">Browse the collection below. Enable JavaScript to build a view from your question.</p></ed-text-passage>
-				<ed-button id="generation-reset" variant="bare" hidden>Reset to browsing</ed-button>
-			</ed-section>
-			<section id="generated-resources" aria-label="Your generated resource view" hidden></section>
-			<ed-section id="generation-details" hidden><ed-text-passage>
-				<details><summary>Under the hood: decisions &amp; Eddie messages</summary><pre id="generation-json"></pre></details>
-			</ed-text-passage></ed-section>
-			<ed-section>
-				<ed-heading slot="header" tagName="h2" enhance><h2>Browse the full collection</h2></ed-heading>
-		{% include "resource-toolbar.njk" %}
-		{% include "resource-card-grid.njk" %}
-		{% include "resource-category-list.njk" %}
-			</ed-section>
-		</ed-stack>
+
+	{# ------------------------------------------------------------------ #}
+	{# Hero band: centered prompt + one field. The engine composes below.  #}
+	{# ------------------------------------------------------------------ #}
+	{#- The banner: the AI & Design Systems visualization (the one the course
+	    site's hero runs, aianddesign.systems) behind the question. `scrim` lays
+	    the knockout wash between the animation and the type and sets knockout
+	    content colour, so the type reads at every frame; masking was tried and
+	    hid the visual in a band this short (#71). ed-r-visualzzz gives reduced
+	    motion a settled still. -#}
+	<ed-band id="concierge" scrim>
+		<ed-r-visualzzz slot="background" ratio="fill" configUrl="https://visualzzz.bradfrost.com/?anim=aiDesignSystems&amp;g.borderEnabled=false&amp;p.thickness=1.25&amp;p.fillAlpha=0.5&amp;p.breathe=0.2&amp;p.fanSpread=0.35"></ed-r-visualzzz>
+		<ed-layout-container class="ed-u-padding-top-md ed-u-padding-bottom-sm">
+			<div class="ed-r-c-hero">
+				<ed-heading enhance variant="headline-lg"><h1>Get help with AI &amp; Design Systems!</h1></ed-heading>
+				<ed-text-passage size="sm">
+					<p>Ask questions and we'll surface the most helpful resources across {{ resources.length }} links, {{ lessons.length }} course videos, and {{ glossary.length }} glossary terms.</p>
+				</ed-text-passage>
+			</div>
+			<ed-r-c-concierge></ed-r-c-concierge>
+		</ed-layout-container>
+	</ed-band>
+
+	<ed-layout-container class="ed-r-c-stage-container">
+		<ed-r-c-adaptive-stage></ed-r-c-adaptive-stage>
+
+
+		{# ------------------------------------------------------------------ #}
+		{# The collection: the progressive-enhancement floor. Works with JS off #}
+		{# ------------------------------------------------------------------ #}
+		<ed-section id="collection">
+			<h2 class="ed-u-is-vishidden">The whole collection</h2>
+			{% include "resource-toolbar.njk" %}
+			{% include "resource-card-grid.njk" %}
+			<ed-accordion class="ed-u-margin-block-start-lg">
+				<ed-accordion-panel>
+					<span slot="header">Browse the same collection grouped by tag</span>
+					{% include "resource-category-list.njk" %}
+				</ed-accordion-panel>
+			</ed-accordion>
+		</ed-section>
+
+		{# Explore by topic: the reference-weighted topic graph, in a toggle #}
+		<ed-accordion class="ed-u-margin-block-start-lg" id="explore">
+			<ed-accordion-panel>
+				<span slot="header">Explore by topic</span>
+				<ed-r-c-constellation>
+					<ed-text-passage size="sm">
+						<p>
+							This graph is drawn with JavaScript. The same topics are listed,
+							unglamorously but completely, in <a href="#collection">the collection</a> above.
+						</p>
+					</ed-text-passage>
+				</ed-r-c-constellation>
+			</ed-accordion-panel>
+		</ed-accordion>
 	</ed-layout-container>
 </ed-main>

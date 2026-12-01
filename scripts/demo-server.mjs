@@ -3,15 +3,15 @@ import http from 'node:http';
 import {readFile, stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import intelLoader from '../../_data/intel.js';
-import {compose, capabilities} from './providers.mjs';
+import {handler} from '../netlify/functions/compose.mjs';
+const capabilities = env => ({claude:Boolean(env.ANTHROPIC_API_KEY), jev:Boolean(env.JEV_API_KEY)});
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../', import.meta.url));
 const site = path.join(root, '_site');
-const intel = intelLoader();
-const catalog = JSON.parse(await readFile(path.join(root, '_data/renderCatalog.json'), 'utf8'));
 const port = Number(process.env.DEMO_PORT || 8888);
 const origin = `http://127.0.0.1:${port}`;
+// Reuse the prototype's existing function and corpus endpoint locally.
+process.env.URL = origin;
 const mime = {'.html':'text/html', '.json':'application/json', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.ico':'image/x-icon', '.woff2':'font/woff2'};
 let active = 0;
 const server = http.createServer(async (req, res) => {
@@ -21,7 +21,7 @@ const server = http.createServer(async (req, res) => {
     if (![ `127.0.0.1:${port}`, `localhost:${port}` ].includes(req.headers.host)) return send(403, {error:'Local demo only.'});
     const url = new URL(req.url, origin);
     if (url.pathname === '/api/capabilities') return send(200, capabilities(process.env));
-    if (url.pathname === '/api/compose') {
+    if (url.pathname === '/.netlify/functions/compose') {
       if (req.method !== 'POST') return send(405, {error:'POST required.'});
       if (req.headers.origin && ![origin, `http://localhost:${port}`].includes(req.headers.origin)) return send(403, {error:'Same-origin requests only.'});
       if (!req.headers['content-type']?.startsWith('application/json')) return send(415, {error:'JSON required.'});
@@ -33,7 +33,10 @@ const server = http.createServer(async (req, res) => {
       const controller = new AbortController();
       res.on('close', () => { if (!res.writableEnded) controller.abort(); });
       active++;
-      try { return send(200, await compose(input, {intel, catalog, signal:controller.signal})); }
+      try {
+        const result = await handler({httpMethod:'POST', headers:{host:req.headers.host}, body:JSON.stringify(input)}, {signal:controller.signal});
+        res.writeHead(result.statusCode, result.headers); res.end(result.body); return;
+      }
       catch (error) { return send(400, {error:error.message}); }
       finally { active--; }
     }

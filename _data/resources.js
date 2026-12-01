@@ -14,14 +14,14 @@ module.exports = function () {
 	// Get all markdown files in the resources directory
 	const files = fs
 		.readdirSync(resourcesDir)
-		.filter((file) => file.endsWith(".md"));
+		.filter((file) => file.endsWith(".md")).sort();
 
 	if (files.length === 0) {
 		console.warn("⚠️  No markdown files found in resources directory.");
 		return [];
 	}
 
-	const resources = files.map((file) => {
+	const records = files.map((file) => {
 		const filePath = path.join(resourcesDir, file);
 		const fileContents = fs.readFileSync(filePath, "utf8");
 		const { data } = matter(fileContents);
@@ -38,13 +38,13 @@ module.exports = function () {
 
 		const resource = {
 			id: file.replace(/\.md$/, ""),
-			essential: Boolean(data.essential),
 			title: data.title || "Untitled",
 			href: data.url || "#",
 			tags,
 			type: data.type || null,
 			created: data.created || null,
 			notionId: data.notionId || null,
+			essential: data.essential === true,
 		};
 
 		// Pass through Slack-specific fields when present
@@ -56,17 +56,42 @@ module.exports = function () {
 		return resource;
 	});
 
-	// A row without a real link (an empty Notion entry synced as "Untitled",
-	// url "#") is a dead end on a card, so it never reaches the page.
-	const linked = resources.filter((resource) => /^https?:\/\//.test(resource.href));
+	const resources = uniqueResources(records);
 
 	// Sort by created date (newest first)
-	linked.sort((a, b) => {
+	resources.sort((a, b) => {
 		if (!a.created) return 1;
 		if (!b.created) return -1;
 		return new Date(b.created) - new Date(a.created);
 	});
 
-	console.log(`✅ Loaded ${linked.length} resources from markdown files`);
-	return linked;
+	console.log(`✅ Loaded ${resources.length} resources from markdown files`);
+	return resources;
 };
+
+// Keep source files intact, but render/count each public URL once.
+function resourceKey(href) {
+	try {
+		const url = new URL(href);
+		if (!["http:", "https:"].includes(url.protocol) || ["mail.google.com", "outlook.office.com", "outlook.live.com"].includes(url.hostname)) return null;
+		return url.href.replace(/\/$/, "");
+	} catch { return null; }
+}
+function uniqueResources(records) {
+	const unique = new Map();
+	for (const record of records) {
+		const key = resourceKey(record.href);
+		if (!key) continue;
+		const previous = unique.get(key);
+		if (!previous) { unique.set(key, {...record}); continue; }
+		// First filename supplies the stable ID; first-seen date supplies chronology.
+		const richer = (record.slackSummary?.length || 0) > (previous.slackSummary?.length || 0) ? record : previous;
+		unique.set(key, {...previous, ...richer, id:previous.id,
+			created:[previous.created, record.created].filter(Boolean).sort()[0] || null,
+			essential:previous.essential || record.essential,
+			tags:[...new Map([...previous.tags, ...record.tags].map(tag=>[tag.name,tag])).values()]});
+	}
+	return [...unique.values()];
+}
+module.exports.resourceKey = resourceKey;
+module.exports.uniqueResources = uniqueResources;
