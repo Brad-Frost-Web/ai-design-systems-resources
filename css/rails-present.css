@@ -60,7 +60,7 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-present__layer .ed-r-rails-lab__package { padding: var(--ed-theme-border-width-lg) var(--ed-theme-spacing-inline); border: var(--ed-theme-border-width-sm) solid var(--ed-theme-color-border-knockout); border-radius: var(--ed-border-radius-4); }
 /* An open box grows in place, like the concepts above: wider, with its description inside. */
 .ed-r-rails-present__layer .ed-r-rails-lab__packages { align-items: flex-start; }
-.ed-r-rails-present__layer .ed-r-rails-lab__package[data-open] { min-inline-size: calc(var(--ed-theme-spacing-flow) * 11); }
+.ed-r-rails-present__layer .ed-r-rails-lab__package[data-open] { min-inline-size: calc(var(--ed-theme-spacing-flow) * 15); }
 .ed-r-rails-present__layer .ed-r-rails-lab__package > ed-text-passage { contain: inline-size; }
 /* Each Eddie row: its name and description left-aligned on the left, its boxes centred on the right. */
 .ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail { align-items: stretch; text-align: start; }
