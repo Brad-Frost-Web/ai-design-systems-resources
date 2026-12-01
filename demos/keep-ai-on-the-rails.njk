@@ -62,10 +62,10 @@ eddie-template: none — product-local horizontal teaching diagram, layout direc
 				<ed-heading tagName="h2" variant="title-sm">AI dev concepts &amp; techniques</ed-heading>
 				<div class="ed-r-rails-lab__concepts">
 				{% for concept in railsLab.concepts %}
-					<article class="ed-r-rails-lab__concept" data-piece="{{ concept.id }}" data-in="{{ concept.rungIn }}">
+					<article class="ed-r-rails-lab__concept" data-piece="{{ concept.id }}" data-in="{{ concept.rungIn }}"><ed-card>
 						<ed-cluster gap="inline"><ed-icon name="{{ concept.icon }}"></ed-icon><ed-heading tagName="h3" variant="title-sm"><button class="ed-r-rails-lab__concept-toggle" type="button" data-concept-toggle aria-expanded="true" title="Show or hide all concept descriptions">{{ concept.presentationLabel or concept.label }}<ed-icon name="chevron-down"></ed-icon></button></ed-heading></ed-cluster>
-						<div class="ed-r-rails-lab__description" data-description><ed-text-passage size="sm"><p>{{ (concept.presentationDescription or concept.description) | safe }}</p><p>{{ concept.example | replace('Station&nbsp;8', 'Station&nbsp;<span data-station-reference="s8">9</span>') | safe }}</p></ed-text-passage></div>
-					</article>
+						<div class="ed-r-rails-lab__description" data-description><ed-text-passage><p>{{ (concept.presentationDescription or concept.description) | safe }}</p><p>{{ concept.example | replace('Station&nbsp;8', 'Station&nbsp;<span data-station-reference="s8">9</span>') | safe }}</p></ed-text-passage></div>
+					</ed-card></article>
 				{% endfor %}
 				</div>
 			</aside></ed-layout-container></ed-band>

@@ -17,7 +17,9 @@
 .ed-r-rails-lab__band { --ed-band-padding-block: var(--ed-theme-spacing-flow); }
 .ed-r-rails-lab__rail { display: flex; flex-direction: column; gap: var(--ed-theme-spacing-flow); }
 .ed-r-rails-lab__rail ed-text-passage p { margin: 0; }
-.ed-r-rails-lab__concept { padding: var(--ed-theme-spacing-inline); border: var(--ed-theme-border-width-sm) solid var(--ed-theme-color-border-subtle); }
+/* Each concept is an Eddie card; the article carries only the connected outline, rounded to match. */
+.ed-r-rails-lab__concept { border-radius: var(--ed-theme-border-radius-md); }
+.ed-r-rails-lab__concept > ed-card { --ed-card-body-gap: var(--ed-theme-spacing-inline); }
 .ed-r-rails-lab__description { margin-block-start: var(--ed-theme-spacing-inline); overflow-wrap: anywhere; }
 .ed-r-rails-lab__description code { font-size: inherit; }
 .ed-r-rails-lab__package { padding: var(--ed-theme-spacing-inline); font-size: var(--ed-theme-typography-body-sm-font-size); overflow-wrap: anywhere; display: flex; flex-direction: column; gap: var(--ed-theme-spacing-inline); }
