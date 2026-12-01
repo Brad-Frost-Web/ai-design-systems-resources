@@ -13,6 +13,11 @@
     #TYPOGRAPHY APPLICATIONS
 \*------------------------------------ */
 /**
+ * Label xs (#2807): the smallest label, for the dense `sm` tag. A core token —
+ * it inherits each theme's label-sm family, weight, tracking and case, and
+ * steps the size down to 12/16.
+ */
+/**
  * Fluid display (#2204): poster-scale type sized to its own column. The
  * font-size token is clamp(min, 15cqi, max), so the element using this mixin
  * must sit inside an inline-size container — ed-heading makes its own host one.
@@ -70,7 +75,10 @@ body {
   padding: 0;
   margin: 0;
   color: var(--ed-theme-color-content-default);
-  background: var(--ed-theme-color-background-default);
+  background-color: var(--ed-theme-color-background-default);
+  background-image: var(--ed-theme-background-texture-image, none);
+  background-size: var(--ed-theme-background-texture-size, auto);
+  background-blend-mode: var(--ed-theme-background-texture-blend-mode, normal);
 }
 
 /*------------------------------------*\
@@ -114,6 +122,31 @@ img {
  */
 /**
  * Visible focus outline for elements on a dark background
+ */
+/**
+ * Controls on a brand fill (#2260, #2124)
+ *
+ * A brand fill is where a call to action goes, and two of the controls people
+ * put there disappeared into it on bfw: the primary button is the brand colour
+ * itself (orange.700 on orange.800, 1.36:1), and links keep the page's link
+ * colours, knockout or not (#db7900 on orange.800, 1.78:1). `knockout` could
+ * not help: it only swaps the button's focus ring.
+ *
+ * Include this on the element that paints a brand fill. Custom properties
+ * inherit through the flat tree, so every button and link slotted inside picks
+ * up the re-pointed tokens with nothing for the consumer to set:
+ *
+ * 1) The primary button takes the PAGE's own colours — the page fill with the
+ *    page's text — so it stands out from the brand fill as the one object
+ *    on it in the page's colours. The contract holds the fill to 3:1 against
+ *    every brand fill (WCAG 1.4.11) and the label to AA on the fill (`default
+ *    text on page`). Hover and active keep the fill and draw the border in
+ *    the label colour: the page's own hover step is a lighter fill in dark
+ *    themes, and that one fell under 3:1 on brand (2.85:1 in bfw-dark).
+ * 2) Links read in `content-on-brand`, the colour the contract pairs with every
+ *    brand fill. Colour no longer tells a link from the copy around it here,
+ *    so the underline does that job (WCAG 1.4.1), as it already does in
+ *    `ed-text-passage`.
  */
 /**
  * Visually hidden from displays
@@ -817,6 +850,7 @@ img {
 \*------------------------------------ */
 .ed-u-theme-typography-display-xl {
   font-family: var(--ed-theme-typography-display-xl-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-display-xl-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-display-xl-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-display-xl-mobile-line-height) !important;
@@ -826,6 +860,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-display-xl {
     font-family: var(--ed-theme-typography-display-xl-tablet-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-display-xl-tablet-font-weight) !important;
     font-size: var(--ed-theme-typography-display-xl-tablet-font-size) !important;
     line-height: var(--ed-theme-typography-display-xl-tablet-line-height) !important;
@@ -836,6 +871,7 @@ img {
 @media all and (min-width: 75rem) {
   .ed-u-theme-typography-display-xl {
     font-family: var(--ed-theme-typography-display-xl-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-display-xl-font-weight) !important;
     font-size: var(--ed-theme-typography-display-xl-font-size) !important;
     line-height: var(--ed-theme-typography-display-xl-line-height) !important;
@@ -846,6 +882,7 @@ img {
 
 .ed-u-theme-typography-display-lg {
   font-family: var(--ed-theme-typography-display-lg-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-display-lg-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-display-lg-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-display-lg-mobile-line-height) !important;
@@ -855,6 +892,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-display-lg {
     font-family: var(--ed-theme-typography-display-lg-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-display-lg-font-weight) !important;
     font-size: var(--ed-theme-typography-display-lg-font-size) !important;
     line-height: var(--ed-theme-typography-display-lg-line-height) !important;
@@ -865,6 +903,7 @@ img {
 
 .ed-u-theme-typography-display-default {
   font-family: var(--ed-theme-typography-display-default-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-display-default-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-display-default-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-display-default-mobile-line-height) !important;
@@ -874,6 +913,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-display-default {
     font-family: var(--ed-theme-typography-display-default-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-display-default-font-weight) !important;
     font-size: var(--ed-theme-typography-display-default-font-size) !important;
     line-height: var(--ed-theme-typography-display-default-line-height) !important;
@@ -884,6 +924,7 @@ img {
 
 .ed-u-theme-typography-headline-lg {
   font-family: var(--ed-theme-typography-headline-lg-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-headline-lg-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-headline-lg-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-headline-lg-mobile-line-height) !important;
@@ -893,6 +934,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-headline-lg {
     font-family: var(--ed-theme-typography-headline-lg-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-headline-lg-font-weight) !important;
     font-size: var(--ed-theme-typography-headline-lg-font-size) !important;
     line-height: var(--ed-theme-typography-headline-lg-line-height) !important;
@@ -903,6 +945,7 @@ img {
 
 .ed-u-theme-typography-headline-default {
   font-family: var(--ed-theme-typography-headline-default-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-headline-default-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-headline-default-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-headline-default-mobile-line-height) !important;
@@ -912,6 +955,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-headline-default {
     font-family: var(--ed-theme-typography-headline-default-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-headline-default-font-weight) !important;
     font-size: var(--ed-theme-typography-headline-default-font-size) !important;
     line-height: var(--ed-theme-typography-headline-default-line-height) !important;
@@ -922,6 +966,7 @@ img {
 
 .ed-u-theme-typography-headline-sm {
   font-family: var(--ed-theme-typography-headline-sm-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-headline-sm-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-headline-sm-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-headline-sm-mobile-line-height) !important;
@@ -931,6 +976,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-headline-sm {
     font-family: var(--ed-theme-typography-headline-sm-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-headline-sm-font-weight) !important;
     font-size: var(--ed-theme-typography-headline-sm-font-size) !important;
     line-height: var(--ed-theme-typography-headline-sm-line-height) !important;
@@ -941,6 +987,7 @@ img {
 
 .ed-u-theme-typography-title-lg {
   font-family: var(--ed-theme-typography-title-lg-mobile-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-title-lg-mobile-font-weight) !important;
   font-size: var(--ed-theme-typography-title-lg-mobile-font-size) !important;
   line-height: var(--ed-theme-typography-title-lg-mobile-line-height) !important;
@@ -950,6 +997,7 @@ img {
 @media all and (min-width: 48rem) {
   .ed-u-theme-typography-title-lg {
     font-family: var(--ed-theme-typography-title-lg-font-family) !important;
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
     font-weight: var(--ed-theme-typography-title-lg-font-weight) !important;
     font-size: var(--ed-theme-typography-title-lg-font-size) !important;
     line-height: var(--ed-theme-typography-title-lg-line-height) !important;
@@ -960,6 +1008,7 @@ img {
 
 .ed-u-theme-typography-title-default {
   font-family: var(--ed-theme-typography-title-default-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-title-default-font-weight) !important;
   font-size: var(--ed-theme-typography-title-default-font-size) !important;
   line-height: var(--ed-theme-typography-title-default-line-height) !important;
@@ -969,6 +1018,7 @@ img {
 
 .ed-u-theme-typography-title-sm {
   font-family: var(--ed-theme-typography-title-sm-font-family) !important;
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal) !important;
   font-weight: var(--ed-theme-typography-title-sm-font-weight) !important;
   font-size: var(--ed-theme-typography-title-sm-font-size) !important;
   line-height: var(--ed-theme-typography-title-sm-line-height) !important;
@@ -1001,6 +1051,15 @@ img {
   line-height: var(--ed-theme-typography-label-sm-line-height) !important;
   letter-spacing: var(--ed-theme-typography-label-sm-letter-spacing) !important;
   text-transform: var(--ed-theme-typography-label-sm-text-transform) !important;
+}
+
+.ed-u-theme-typography-label-xs {
+  font-family: var(--ed-theme-typography-label-xs-font-family) !important;
+  font-weight: var(--ed-theme-typography-label-xs-font-weight) !important;
+  font-size: var(--ed-theme-typography-label-xs-font-size) !important;
+  line-height: var(--ed-theme-typography-label-xs-line-height) !important;
+  letter-spacing: var(--ed-theme-typography-label-xs-letter-spacing) !important;
+  text-transform: var(--ed-theme-typography-label-xs-text-transform) !important;
 }
 
 .ed-u-theme-typography-body-lg {
@@ -1142,6 +1201,7 @@ h6 {
 
 h1 {
   font-family: var(--ed-theme-typography-display-default-mobile-font-family);
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
   font-weight: var(--ed-theme-typography-display-default-mobile-font-weight);
   font-size: var(--ed-theme-typography-display-default-mobile-font-size);
   line-height: var(--ed-theme-typography-display-default-mobile-line-height);
@@ -1151,6 +1211,7 @@ h1 {
 @media all and (min-width: 48rem) {
   h1 {
     font-family: var(--ed-theme-typography-display-default-font-family);
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
     font-weight: var(--ed-theme-typography-display-default-font-weight);
     font-size: var(--ed-theme-typography-display-default-font-size);
     line-height: var(--ed-theme-typography-display-default-line-height);
@@ -1161,6 +1222,7 @@ h1 {
 
 h2 {
   font-family: var(--ed-theme-typography-headline-lg-mobile-font-family);
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
   font-weight: var(--ed-theme-typography-headline-lg-mobile-font-weight);
   font-size: var(--ed-theme-typography-headline-lg-mobile-font-size);
   line-height: var(--ed-theme-typography-headline-lg-mobile-line-height);
@@ -1170,6 +1232,7 @@ h2 {
 @media all and (min-width: 48rem) {
   h2 {
     font-family: var(--ed-theme-typography-headline-lg-font-family);
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
     font-weight: var(--ed-theme-typography-headline-lg-font-weight);
     font-size: var(--ed-theme-typography-headline-lg-font-size);
     line-height: var(--ed-theme-typography-headline-lg-line-height);
@@ -1180,6 +1243,7 @@ h2 {
 
 h3 {
   font-family: var(--ed-theme-typography-headline-default-mobile-font-family);
+  font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
   font-weight: var(--ed-theme-typography-headline-default-mobile-font-weight);
   font-size: var(--ed-theme-typography-headline-default-mobile-font-size);
   line-height: var(--ed-theme-typography-headline-default-mobile-line-height);
@@ -1189,6 +1253,7 @@ h3 {
 @media all and (min-width: 48rem) {
   h3 {
     font-family: var(--ed-theme-typography-headline-default-font-family);
+    font-variation-settings: var(--ed-theme-typography-font-variation-display, normal);
     font-weight: var(--ed-theme-typography-headline-default-font-weight);
     font-size: var(--ed-theme-typography-headline-default-font-size);
     line-height: var(--ed-theme-typography-headline-default-line-height);

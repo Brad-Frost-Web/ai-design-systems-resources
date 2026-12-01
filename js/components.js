@@ -18,11 +18,12 @@ import "@brad-frost-web/eddie-web-components/components/accordion/accordion.js";
 import "@brad-frost-web/eddie-web-components/components/accordion-panel/accordion-panel.js";
 import "@brad-frost-web/eddie-web-components/components/toolbar/toolbar.js";
 import "@brad-frost-web/eddie-web-components/components/select-field/select-field.js";
-import "./course-hero.js";
-
+import "@brad-frost-web/eddie-web-components/components/page-header/page-header.js";
 import "@brad-frost-web/eddie-web-components/components/page/page.js";
-import "@brad-frost-web/eddie-web-components/components/section/section.js";
+import "@brad-frost-web/eddie-web-components/components/band/band.js";
 import "@brad-frost-web/eddie-web-components/components/stack/stack.js";
+import "./course-hero.js";
+import "@brad-frost-web/eddie-web-components/components/section/section.js";
 import "@brad-frost-web/eddie-web-components/components/cluster/cluster.js";
 import "@brad-frost-web/eddie-web-components/components/timeline/timeline.js";
 import "@brad-frost-web/eddie-web-components/components/timeline-node/timeline-node.js";
@@ -41,3 +42,4 @@ import "@brad-frost-web/eddie-recipes/recipes/common/page-banner/page-banner.js"
 import "@brad-frost-web/eddie-web-components/components/single-field-form/single-field-form.js";
 import "@brad-frost-web/eddie-recipes/recipes/common/video-card/video-card.js";
 import "@brad-frost-web/eddie-charts/charts/common/bar-chart/bar-chart.js";
+import "./recipes/rails-lab.js";
