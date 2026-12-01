@@ -56,13 +56,17 @@ module.exports = function () {
 		return resource;
 	});
 
+	// A row without a real link (an empty Notion entry synced as "Untitled",
+	// url "#") is a dead end on a card, so it never reaches the page.
+	const linked = resources.filter((resource) => /^https?:\/\//.test(resource.href));
+
 	// Sort by created date (newest first)
-	resources.sort((a, b) => {
+	linked.sort((a, b) => {
 		if (!a.created) return 1;
 		if (!b.created) return -1;
 		return new Date(b.created) - new Date(a.created);
 	});
 
-	console.log(`✅ Loaded ${resources.length} resources from markdown files`);
-	return resources;
+	console.log(`✅ Loaded ${linked.length} resources from markdown files`);
+	return linked;
 };

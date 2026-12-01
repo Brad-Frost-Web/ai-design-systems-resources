@@ -4,6 +4,8 @@ import {compile} from './compile.mjs';
 import {localPlan, retrieve, SHAPES, EXAMPLES, validateInput} from './plan.mjs';
 import {LENSES} from './ranking.mjs';
 
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
 export async function initAdaptiveResources() {
   const form = document.getElementById('resource-question');
   if (!form) return;
@@ -90,6 +92,15 @@ export async function initAdaptiveResources() {
   });
   document.getElementById('adaptive-controls').hidden = false;
   status.textContent = 'Ask a question or try an example. The presentation adapts to what you need.';
+  const availability = document.getElementById('engine-availability');
+  // Claude and Jev exist only behind the loopback demo server (npm run demo).
+  // On the public site there is nothing to ask, so visitors see one honest
+  // line and no engine picker, and no request goes to /api/capabilities.
+  if (!LOOPBACK_HOSTS.has(location.hostname)) {
+    engine.hidden = true;
+    availability.textContent = 'Views are built right here in your browser. Your question is not sent anywhere.';
+    return;
+  }
   try {
     const response = await fetch('/api/capabilities', {signal:AbortSignal.timeout(1500)});
     const available = response.ok ? await response.json() : {};
@@ -97,9 +108,9 @@ export async function initAdaptiveResources() {
       ...(available.claude ? [{value:'claude',label:'Claude · composition'}] : []),
       ...(available.jev ? [{value:'jev',label:'Jev · typed decisions'}] : []),
       ...(available.jev || available.claude ? [{value:'auto',label:'Auto · Jev → Claude'}] : [])];
-    document.getElementById('engine-availability').textContent = `On-device uses local rules; no model request. Claude ${available.claude ? 'available' : 'unavailable'}. Jev ${available.jev ? 'available' : 'unavailable'}.`;
+    availability.textContent = `On-device uses local rules; no model request. Claude ${available.claude ? 'available' : 'unavailable'}. Jev ${available.jev ? 'available' : 'unavailable'}.`;
   } catch {
-    document.getElementById('engine-availability').textContent = 'On-device uses local rules. Start the local demo server to enable Claude and Jev.';
+    availability.textContent = 'On-device uses local rules. Start the local demo server to enable Claude and Jev.';
   }
 }
 
