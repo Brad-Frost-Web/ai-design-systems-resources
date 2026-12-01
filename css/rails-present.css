@@ -166,3 +166,5 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 }
 /* A connected concept card: a quiet ring in the line's colour on the card's own edge, over the card's own shadow. */
 .ed-r-rails-present__layer .ed-r-rails-lab__concept[data-connected] { outline-width: var(--ed-theme-border-width-md); outline-offset: 0; }
+/* The concept cards sit flat in their band: no shadow (ed-card reads its shadow from this token). */
+.ed-r-rails-present__layer .ed-r-rails-lab__concept > ed-card { --ed-theme-box-shadow-md: none; }
