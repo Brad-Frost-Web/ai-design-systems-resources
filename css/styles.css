@@ -2157,5 +2157,9 @@ hr {
 .resource-category__links a:hover {
   text-decoration: underline;
 }
+.ed-r-adaptive-resources pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 /*# sourceMappingURL=styles.css.map */
