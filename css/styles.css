@@ -2194,7 +2194,7 @@ ed-main:has(> ed-band#concierge) {
   --ed-main-gap: 0.5rem;
 }
 ed-band#concierge {
-  --ed-band-padding-block: 1rem;
+  --ed-band-padding-block: var(--ed-theme-spacing-section);
 }
 .ed-r-c-hero {
   display: grid;
