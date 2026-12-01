@@ -171,7 +171,7 @@ export class RailsPresent {
 			add(item, item.querySelector("ed-heading"), [item.querySelector("ed-text-passage")]));
 		const process = this.lab.querySelector('.ed-r-rails-lab__band[data-piece="cfg-process"]');
 		if (process) add(process, process.querySelector("ed-heading"), [process.querySelector(".ed-r-rails-lab__rail > ed-text-passage")]);
-		this.expanded = new Set();
+		this.overrides = new Map();
 		this.applyToggles();
 	}
 
@@ -202,21 +202,31 @@ export class RailsPresent {
 		e.stopPropagation();
 		e.preventDefault();
 		const i = Number(button.dataset.presentToggle);
-		if (this.expanded.has(i)) this.expanded.delete(i); else this.expanded.add(i);
+		this.overrides.set(i, !this.isOpen(i));
 		this.applyToggles();
 	}
 
 	/** Show or hide every description at once (the D key). */
 	toggleAll() {
-		const all = this.expanded.size < this.toggles.length;
-		this.expanded = new Set(all ? this.toggles.map((_, i) => i) : []);
+		const all = this.toggles.some((_, i) => !this.isOpen(i));
+		this.toggles.forEach((_, i) => this.overrides.set(i, all));
 		this.applyToggles();
+	}
+
+	/**
+	 * Concepts and Eddie pieces follow their connections: open while a line
+	 * reaches them, closed otherwise. A click (or D) overrides that until the
+	 * next beat. bfw-process has no lines to it, so it opens only on a click.
+	 */
+	isOpen(i) {
+		if (this.overrides.has(i)) return this.overrides.get(i);
+		const t = this.toggles[i];
+		return t.item.matches(".ed-r-rails-lab__concept, .ed-r-rails-lab__package") && t.item.hasAttribute("data-connected");
 	}
 
 	applyToggles() {
 		this.toggles.forEach((t, i) => {
-			// A concept the focused step uses opens on its own, so the line points at its words.
-			const open = this.expanded.has(i) || (t.item.matches(".ed-r-rails-lab__concept") && t.item.hasAttribute("data-connected"));
+			const open = this.isOpen(i);
 			t.descriptions.forEach(d => d && (d.hidden = !open));
 			t.button.setAttribute("aria-expanded", String(open));
 			t.item.toggleAttribute("data-open", open);
@@ -271,6 +281,7 @@ export class RailsPresent {
 		const focusKeys = beat.kind === "add" ? [beat.key] : beat.kind === "change" ? beat.keys : [];
 		const uses = new Set(this.cards.filter(c => focusKeys.includes(c.key)).flatMap(c => c.uses));
 		this.sectionItems().forEach(el => el.toggleAttribute("data-connected", uses.has(el.dataset.piece)));
+		this.overrides = new Map();
 		this.applyToggles();
 		this.fresh = fresh;
 		this.announce(beat, level);
@@ -325,7 +336,7 @@ export class RailsPresent {
 	redrawOverlays() {
 		if (!this.active) return;
 		cancelAnimationFrame(this.overlayFrame);
-		this.overlayFrame = requestAnimationFrame(() => { this.drawWires(); if (this.leaderSvg?.childElementCount) this.drawLeaders(false); });
+		this.overlayFrame = requestAnimationFrame(() => { this.drawWires(); if (this.leaderSvg?.querySelector("g")) this.drawLeaders(false); });
 	}
 
 	/**
@@ -393,6 +404,16 @@ export class RailsPresent {
 		this.leaderSvg.setAttribute("viewBox", `0 0 ${area.width} ${area.height}`);
 		this.leaderSvg.replaceChildren();
 		this.drawWires();
+		// A leader passing an open Eddie box goes behind it, never across its words.
+		const mask = svgEl("mask", { id: "ed-r-rails-present-leader-mask", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: area.width, height: area.height });
+		mask.append(svgEl("rect", { x: 0, y: 0, width: area.width, height: area.height, fill: "white" }));
+		for (const open of this.layerBottom.querySelectorAll(".ed-r-rails-lab__package[data-open]")) {
+			const r = open.getBoundingClientRect();
+			mask.append(svgEl("rect", { x: r.left - area.left, y: r.top - area.top, width: r.width, height: r.height, fill: "black" }));
+		}
+		const defs = svgEl("defs");
+		defs.append(mask);
+		this.leaderSvg.append(defs);
 		for (const card of this.cards.filter(c => focusKeys.includes(c.key) && !c.li.hidden)) {
 			const c = card.li.getBoundingClientRect();
 			// A step reaches Eddie through the brain's files; the files are wired to
@@ -411,6 +432,7 @@ export class RailsPresent {
 				const end = above ? y1 + 12 : y1 - 12, mid = (y2 + end) / 2;
 				const line = svgEl("path", { d: `M${x2},${y2} C${x2},${mid} ${x1},${mid} ${x1},${end}`, pathLength: "1" });
 				const head = svgEl("path", { d: "M0,0 L-12,-6 L-12,6 Z", transform: `translate(${x1} ${y1}) rotate(${above ? -90 : 90})`, class: "ed-r-rails-present__leader-end" });
+				if (!el.matches(".ed-r-rails-lab__package[data-open]")) g.setAttribute("mask", "url(#ed-r-rails-present-leader-mask)");
 				g.append(svgEl("circle", { cx: x2, cy: y2, r: "4", class: "ed-r-rails-present__leader-end" }), line, head);
 				this.leaderSvg.append(g);
 				if (drawIn) this.ride(line, head);
