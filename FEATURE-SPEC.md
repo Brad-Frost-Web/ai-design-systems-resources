@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 issue: 71
 branch: feature/71-chameleon-concierge
 owners:
@@ -115,7 +115,7 @@ WCAG 2.1 AA baseline. Specific attention:
 
 ## 10. Open questions
 
-1. **Are Jev and Claude live for the public on day one**, or does production ship on-device only with the two engines shown once the keys, a raised function timeout, and a durable rate limit are in place? Live engines spend Brad's API money per question from anyone on the internet. The build supports either; the default in this spec is that an engine without a key in the Netlify env is simply not offered.
+1. **RESOLVED (Brad, 2026-12-01, decision card): Jev and Claude are live for the public wherever the Netlify keys are set.** Original question: Are Jev and Claude live for the public on day one, or does production ship on-device only with the two engines shown once the keys, a raised function timeout, and a durable rate limit are in place? Live engines spend Brad's API money per question from anyone on the internet. The build supports either; the default in this spec is that an engine without a key in the Netlify env is simply not offered.
 2. **Lesson cards link to Thinkific lessons that non-students can't open** (#61). Ship as is, or does the card say "for students" first?
 3. **Where does the visualization banner live?** Not blocking this branch.
 
