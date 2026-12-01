@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const matter = require("gray-matter");
+const thumbnails = require("./lessonThumbnails.json");
 
 /**
  * Loads course lessons from per-lesson markdown files in _data/lessons/.
@@ -32,6 +33,8 @@ module.exports = function () {
 			chapterNumber: Number.isFinite(chapterNumber) ? chapterNumber : null,
 			url: data.url || null,
 			notionId: data.notionId || null,
+			// Stable Notion identity survives title/slug changes and lesson syncs.
+			thumbnail: thumbnails.lessons[String(data.notionId || "").replace(/-/g, "")]?.thumbnail || null,
 			created: data.created || null,
 			presenters: data.presenters || [],
 			tags: data.tags || [],

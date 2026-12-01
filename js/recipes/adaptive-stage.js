@@ -55,6 +55,7 @@ export class EdRCAdaptiveStage extends LitElement {
 		super();
 		this._spec = null;
 		this._intel = null;
+		this._failedThumbnails = new Set();
 		this._data = { lessons: {}, resources: {}, terms: {} };
 		this._settling = false;
 		this.busy = false;
@@ -125,20 +126,43 @@ export class EdRCAdaptiveStage extends LitElement {
 		return html`<ed-tag text=${f.label} variant=${f.hot ? "success" : nothing} size="sm"></ed-tag>`;
 	}
 
-	/**
-	 * A lesson pointer as a compact card: chapter, title (the link), presenter,
-	 * and a three-line excerpt of the Notion summary when the lesson has one
-	 * (about half do). No lesson number — Thinkific never shows it to students. The card has
-	 * exactly one action, so the heading link's ::after covers the whole card
-	 * (per Eddie's card guidance: one primary action, then the card may act). No summary — the card's job is to be recognisable at a glance
-	 * in a strip; the lesson itself is one click away.
-	 */
+	/** Media is decorative beside the linked title; missing previews keep their space. */
+	_lessonThumbnail(lesson) {
+		const original = lesson.thumbnail;
+		if (!original || this._failedThumbnails.has(original)) {
+			return html`<div slot="header" class="ed-r-c-lesson__placeholder">
+				<ed-icon name="play" aria-hidden="true"></ed-icon>
+				<span class="ed-r-c-lesson__placeholder-label">Preview coming soon</span>
+			</div>`;
+		}
+		const variant = (width) => original.replace("/objects/", `/_image/v1/${width}/webp/objects/`);
+		return keyed(original, html`<ed-image slot="header" aspectRatio="16/9">
+			<img src=${original}
+				srcset=${[320, 640, 1024].map((width) => `${variant(width)} ${width}w`).join(", ")}
+				sizes="(max-width: 857px) 240px, (max-width: 1086px) 28vw, 304px"
+				width="1920" height="1080" alt="" loading="lazy" decoding="async"
+				@error=${(event) => {
+					const image = event.currentTarget;
+					// A transformation outage can still use the verified original.
+					if (image.hasAttribute("srcset")) {
+						image.removeAttribute("srcset");
+						image.src = original;
+					} else {
+						this._failedThumbnails.add(original);
+						this.requestUpdate();
+					}
+				}}>
+		</ed-image>`);
+	}
+
+	/** One linked lesson per card; shared by video results and chapter tabs. */
 	_lessonCard(id, { compact = true } = {}) {
 		const l = this._lesson(id);
 		if (!l) return nothing;
 		const presenters = (l.presenters || []).join(" & ");
 		return html`
 			<ed-card class="ed-r-c-lesson">
+				${this._lessonThumbnail(l)}
 				<p class="ed-r-c-lesson__eyebrow">
 					${l.chapter ? html`<ed-tag text=${l.chapter} iconName="play" size="sm"></ed-tag>` : nothing}
 				</p>
@@ -173,13 +197,12 @@ export class EdRCAdaptiveStage extends LitElement {
 		if (!node) return nothing;
 		if (node.component === "Column") {
 			const children = (node.children || []).map((id) => this._component(id));
-			const framing = this._spec?.engine?.kind === "claude"
-				? children.filter((child) => ["summary", "note"].includes(child?.component)) : [];
-			// Keep all model caveats, but collect them in one branded info alert.
-			const paragraphs = [...new Set(framing.map((child) => child.props?.text?.trim()).filter(Boolean))];
+			const { framing, paragraphs } = this._claudeFraming(children);
+			// Keep all model caveats, plus the run credit, in one branded info alert.
 			return html`${paragraphs.length ? html`<div class="ed-r-c-stage__node">
 				<ed-alert tagName="h3" heading="Ol' Claude Says..." iconName="claude">
 					<ed-text-passage>${paragraphs.map((text) => html`<p>${text}</p>`)}</ed-text-passage>
+					<p class="ed-r-c-stage__credit"><em>${this._engineSummary(this._spec.engine || {})}</em></p>
 				</ed-alert>
 			</div>` : nothing}${children.filter((child) => !framing.includes(child)).map(
 				(child) => html`<div class="ed-r-c-stage__node">${this._renderNode(child)}</div>`,
@@ -447,6 +470,14 @@ export class EdRCAdaptiveStage extends LitElement {
 		</ed-accordion-panel>`;
 	}
 
+	/** Model-written summary/note children that render inside the Claude alert. */
+	_claudeFraming(children) {
+		const framing = this._spec?.engine?.kind === "claude"
+			? children.filter((child) => ["summary", "note"].includes(child?.component)) : [];
+		const paragraphs = [...new Set(framing.map((child) => child.props?.text?.trim()).filter(Boolean))];
+		return { framing, paragraphs };
+	}
+
 	_engineSummary(engine) {
 		if (engine.failureReason) return `Local rules generated these results; ${engine.attempted === "jev" ? "Jev" : "Claude"} couldn’t complete the request. See run evidence for details.`;
 		if (engine.attempted) return `Local preview while ${engine.attempted === "jev" ? "Jev" : "Claude"} generates results.`;
@@ -472,7 +503,9 @@ export class EdRCAdaptiveStage extends LitElement {
 			<div class="ed-r-c-stage ${this._settling ? "ed-r-c-stage--settling" : "ed-r-c-stage--settled"}">
 				<div aria-live="polite" class="ed-u-is-vishidden">Assembled a view for “${spec.ask || "your lens"}”.</div>
 				<h2 class="ed-r-c-stage__heading ed-u-is-vishidden" tabindex="-1">Results for “${spec.ask}”</h2>
-				<p class="ed-r-c-stage__engine">${this._engineSummary(e)}</p>
+				${root?.component === "Column" && this._claudeFraming((root.children || []).map((id) => this._component(id))).paragraphs.length
+					? nothing
+					: html`<p class="ed-r-c-stage__engine">${this._engineSummary(e)}</p>`}
 				${spec.evaluation?.window ? html`<ed-text-passage size="sm"><p>${spec.evaluation.window.label} · ${spec.evaluation.candidates.resources} resource ${spec.evaluation.candidates.resources === 1 ? "candidate" : "candidates"}. Dates mean added to this collection.</p></ed-text-passage>` : nothing}
 
 				${this.busy

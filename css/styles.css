@@ -2078,6 +2078,11 @@ ed-band#concierge {
 .ed-r-c-stage__engine {
   margin: 0;
 }
+/* Run credit ("Claude … generated these results in 8.8s.") closes the Claude alert. */
+.ed-r-c-stage__credit {
+  margin: 0.75rem 0 0;
+  font-size: var(--ed-theme-typography-body-sm-font-size, 0.875rem);
+}
 .ed-r-c-stage__eyebrow {
   font-family: var(--ed-theme-typography-label-sm-font-family, var(--ed-theme-typography-body-default-font-family));
   font-size: var(--ed-theme-typography-label-sm-font-size, 0.75rem);
@@ -2259,6 +2264,18 @@ ed-band#concierge {
 }
 .ed-r-c-lesson {
   position: relative;
+}
+.ed-r-c-lesson__placeholder {
+  aspect-ratio: 16/9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ed-theme-spacing-sm);
+  background: var(--ed-theme-color-background-subtle);
+  color: var(--ed-theme-color-content-default);
+  font-family: var(--ed-theme-typography-body-default-font-family);
+  font-size: var(--ed-theme-typography-body-sm-font-size);
 }
 .ed-r-c-lesson ed-heading > a::after {
   content: "";

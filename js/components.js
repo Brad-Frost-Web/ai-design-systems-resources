@@ -9,6 +9,8 @@ import "@brad-frost-web/eddie-web-components/components/primary-nav/primary-nav.
 import "@brad-frost-web/eddie-web-components/components/primary-nav-item/primary-nav-item.js";
 import "@brad-frost-web/eddie-web-components/components/layout-container/layout-container.js";
 import "@brad-frost-web/eddie-web-components/components/card/card.js";
+import "@brad-frost-web/eddie-web-components/components/image/image.js";
+import "@brad-frost-web/eddie-web-components/components/icon/icon.js";
 import "@brad-frost-web/eddie-web-components/components/heading/heading.js";
 import "@brad-frost-web/eddie-web-components/components/text-passage/text-passage.js";
 import "@brad-frost-web/eddie-web-components/components/main/main.js";

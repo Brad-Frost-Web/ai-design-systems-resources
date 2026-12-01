@@ -175,6 +175,22 @@ lesson. Needs `NOTION_API_KEY` (the Transcripts database must be shared with
 the integration) and optionally `NOTION_LESSONS_DATABASE_ID`. Only pointers
 are synced — transcripts stay in Notion.
 
+### Lesson thumbnails
+
+`_data/lessonThumbnails.json` maps stable Notion page IDs to the published
+clean stills on `media.bradfrost.com`. It is a public-only extract of the
+course Drive kit's `AI and Design Systems/Assets/thumbnail-kit/published-thumbnails.json`.
+The loader joins by Notion ID, so lesson syncs and title changes preserve images.
+Refresh this mapping when the thumbnail kit publishes new lesson images; no
+local Drive paths, credentials, or video files belong in the site.
+
+The shared lesson card uses Eddie's media slot, lazy responsive WebP images,
+and the original JPG if transformation fails. Missing or unavailable images
+show “Preview coming soon” while the lesson link stays usable. Current coverage:
+184 of 185 lessons; 4.50's missing export intentionally has a placeholder.
+This reuses the lesson loader, intelligence index, and shared card renderer;
+no separate gallery, duplicate lesson records, or new component is needed.
+
 ## How resources get added
 
 Resources flow in two ways:

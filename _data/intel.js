@@ -68,6 +68,7 @@ module.exports = function () {
 			title: l.title,
 			chapter: l.chapter,
 			chapterNumber: l.chapterNumber,
+			thumbnail: l.thumbnail,
 			url: l.url,
 			presenters: l.presenters,
 			tags: l.tags,
