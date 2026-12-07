@@ -32,6 +32,10 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 /* Scaled down as a whole (shadow DOM included) so the stage keeps the room. */
 .ed-r-rails-present__layer { --_zoom: 0.72; zoom: var(--_zoom); display: flex; gap: var(--ed-theme-spacing-inline); align-items: stretch; min-height: 0; max-block-size: calc(38vh / var(--_zoom)); overflow-y: auto; }
 .ed-r-rails-present__layer:empty { display: none; }
+/* The concepts are core teaching: full-size type, and the vertical headroom the stage has. */
+.ed-r-rails-present__layer.ed-r-rails-present__layer--top { --_zoom: 1; }
+.ed-r-rails-present__layer--top { max-block-size: calc(48vh / var(--_zoom)); }
+.ed-r-rails-present__layer--top .ed-r-rails-lab__concepts { padding-block-end: var(--ed-theme-spacing-inline); }
 @media (min-height: 56rem) { .ed-r-rails-present__layer { --_zoom: 0.88; } }
 .ed-r-rails-present__layer > ed-band { flex: 1 1 0; min-width: 0; --ed-band-padding-block: var(--ed-theme-spacing-inline); }
 .ed-r-rails-present__layer ed-layout-container { --ed-layout-container-padding-inline: var(--ed-theme-spacing-inline); }
@@ -40,7 +44,7 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-present__layer--top .ed-r-rails-lab__rail > ed-heading { flex: 0 0 calc(var(--ed-theme-spacing-flow) * 9); padding-block-start: var(--ed-theme-spacing-inline); }
 /* Concepts: fixed-width cards, centred, spaced like the boxes below; each opens in place. */
 .ed-r-rails-present__layer .ed-r-rails-lab__concepts { flex: 1; flex-wrap: nowrap; justify-content: center; align-items: flex-start; gap: var(--ed-theme-spacing-flow); }
-.ed-r-rails-present__layer .ed-r-rails-lab__concepts > * { flex: 0 1 calc(var(--ed-theme-spacing-flow) * 17); min-width: 0; }
+.ed-r-rails-present__layer .ed-r-rails-lab__concepts > * { flex: 0 1 calc(var(--ed-theme-spacing-flow) * 22); min-width: 0; }
 /* The stacking order, top to bottom: the Eddie layer, then bfw-process beneath it. */
 .ed-r-rails-present__layer--bottom { flex-direction: column; gap: 0; }
 .ed-r-rails-present__layer--bottom > ed-band { flex: none; }
@@ -56,7 +60,7 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 .ed-r-rails-present__layer .ed-r-rails-lab__package { padding: var(--ed-theme-border-width-lg) var(--ed-theme-spacing-inline); border: var(--ed-theme-border-width-sm) solid var(--ed-theme-color-border-knockout); border-radius: var(--ed-border-radius-4); }
 /* An open box grows in place, like the concepts above: wider, with its description inside. */
 .ed-r-rails-present__layer .ed-r-rails-lab__packages { align-items: flex-start; }
-.ed-r-rails-present__layer .ed-r-rails-lab__package[data-open] { min-inline-size: calc(var(--ed-theme-spacing-flow) * 11); }
+.ed-r-rails-present__layer .ed-r-rails-lab__package[data-open] { min-inline-size: calc(var(--ed-theme-spacing-flow) * 15); }
 .ed-r-rails-present__layer .ed-r-rails-lab__package > ed-text-passage { contain: inline-size; }
 /* Each Eddie row: its name and description left-aligned on the left, its boxes centred on the right. */
 .ed-r-rails-present__layer--bottom ed-band[variant="knockout"] .ed-r-rails-lab__rail { align-items: stretch; text-align: start; }
@@ -160,3 +164,7 @@ html.ed-r-rails-present-root, html.ed-r-rails-present-root body { overflow: hidd
 	.ed-r-rails-lab[data-presenting] *, .ed-r-rails-present__lines *, .ed-r-rails-present__leaders * { animation: none !important; transition: none !important; }
 	.ed-r-rails-present__traveller { display: none; }
 }
+/* A connected concept card: a quiet ring in the line's colour on the card's own edge, over the card's own shadow. */
+.ed-r-rails-present__layer .ed-r-rails-lab__concept[data-connected] { outline-width: var(--ed-theme-border-width-md); outline-offset: 0; }
+/* The concept cards sit flat in their band: no shadow (ed-card reads its shadow from this token). */
+.ed-r-rails-present__layer .ed-r-rails-lab__concept > ed-card { --ed-theme-box-shadow-md: none; }
