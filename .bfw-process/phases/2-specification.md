@@ -22,7 +22,7 @@
 5. **List non-goals explicitly.** What we are NOT building is often more important than what we are.
 6. **Surface open questions.** Every unknown gets listed in §Open Questions. Don't decide around them silently.
 7. **Set `status: draft`** in the frontmatter. Commit.
-8. **Stop.** Ask for review.
+8. **Stop.** Ask for review, and link the reviewer straight to what they must answer: the spec's §10 Open questions heading rendered at the commit you pushed (`blob/<commit-sha>/FEATURE-SPEC.md#10-open-questions`), with the questions inline when there are only a few. Never a bare PR link or "see the spec" (AGENTS.md §4.2).
 
 ## Checklist
 

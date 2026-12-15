@@ -4,7 +4,6 @@ issue: NNN
 branch: feature/NNN-slug
 owners:
   - Brad Frost
-  - Ian Frost
 last_updated: YYYY-MM-DD
 amendments: []
 ---
@@ -89,7 +88,7 @@ _Any specific WCAG targets beyond the BFW baseline (WCAG 2.1 AA). Any specific u
 
 ## 10. Open questions
 
-_Unknowns that need human input before build starts. Every question should be actually answerable (not rhetorical). If you're an agent, put questions here instead of making decisions unilaterally._
+_Unknowns that need human input before build starts. Every question should be actually answerable (not rhetorical). If you're an agent, put questions here instead of making decisions unilaterally. When you hand this to a human, link this heading at the pinned commit (`https://github.com/<owner>/<repo>/blob/<commit-sha>/FEATURE-SPEC.md#10-open-questions`), never the bare PR or the diff, and list the questions inline when there are only a few (AGENTS.md §4.2)._
 
 1.
 
@@ -98,6 +97,17 @@ _Unknowns that need human input before build starts. Every question should be ac
 _How will we know this project is "done"? A bulleted list of observable, testable outcomes. These are what Phase 5 verifies against._
 
 -
+
+## 12. Storybook mockup
+
+_New UI starts in Eddie's Storybook (`bfw-process rules 2.19`). Link the story in `packages/eddie-web-components/.storybook/products/<product>/` and the eddie-design-system PR that adds it. If this work has no UI, write `N/A — <reason>` instead. Only a human's invitation ("color outside the lines") makes it `none — <their words>`. The ship gate fails when this section has none of the three._
+
+- **Story:**
+- **Eddie PR:**
+
+| UI surface | Eddie component or recipe | Gap issue |
+|---|---|---|
+|  |  |  |
 
 ---
 
