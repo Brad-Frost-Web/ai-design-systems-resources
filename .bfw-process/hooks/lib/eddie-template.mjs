@@ -199,3 +199,108 @@ export function extractTemplateTags(text) {
   if (typeof text !== 'string') return [];
   return [...new Set(text.match(/ed-p-[a-z0-9]+(?:-[a-z0-9]+)*/g) || [])].sort();
 }
+
+// --- The `eddie-mockup` declaration (#304) ---------------------------------
+//
+// New UI starts as a mockup in Eddie's Storybook (rules §2.19). A page ADDED
+// on a branch names the story it was built from:
+//
+//   eddie-mockup: https://github.com/Brad-Frost-Web/eddie-design-system/pull/2950
+//   eddie-mockup: packages/eddie-web-components/.storybook/products/bf-visualzzz/gallery.stories.ts
+//   eddie-mockup: none — Brad: "color outside the lines" (design/512)   — a human's invitation, logged
+//
+// The gate checks a link's shape, never that the story is any good: that is a
+// human's review in Storybook.
+
+/**
+ * Is `value` a link to a mockup in Eddie's Storybook? Accepts a path or URL into
+ * the products folder, an eddie-design-system pull request, or any Storybook
+ * story or docs URL (`?path=/story/…`), which covers deploy previews.
+ */
+export function isMockupLink(value) {
+  if (typeof value !== 'string') return false;
+  return (
+    /\.storybook\/products\/\S+/.test(value) ||
+    /github\.com\/brad-frost-web\/eddie-design-system\/pull\/\d+/i.test(value) ||
+    /https?:\/\/\S+[?&]path=\/(?:story|docs)\/\S+/.test(value)
+  );
+}
+
+/**
+ * Read the `eddie-mockup` declaration from a page's source.
+ *
+ * @returns {null
+ *   | {kind: 'mockup', link: string}
+ *   | {kind: 'none', reason: string}
+ *   | {kind: 'invalid', value: string, problem: string}}
+ */
+export function parseMockupDeclaration(content) {
+  if (typeof content !== 'string' || content.length === 0) return null;
+
+  const head = content.split(/\r?\n/, DECLARATION_SCAN_LINES);
+  for (const line of head) {
+    const m = line.match(/eddie-mockup\s*:\s*(.*)$/);
+    if (!m) continue;
+
+    // Unquote only a value wrapped whole: a reason may END with a quotation.
+    let value = m[1].replace(TRAILING_NOISE, '').trim();
+    if (/^(["']).*\1$/.test(value)) value = value.slice(1, -1).trim();
+
+    const none = value.match(/^none\b\s*(?:—|–|--|-|:)?\s*(.*)$/i);
+    if (none) {
+      const reason = none[1].trim();
+      if (reason) return { kind: 'none', reason };
+      return {
+        kind: 'invalid',
+        value,
+        problem: "`none` needs a reason: `eddie-mockup: none — <the human's words inviting it>`",
+      };
+    }
+
+    if (isMockupLink(value)) return { kind: 'mockup', link: value };
+
+    return {
+      kind: 'invalid',
+      value,
+      problem:
+        `"${value}" is not a link to a story in Eddie's Storybook ` +
+        '(a `.storybook/products/…` path, an eddie-design-system PR, or a `?path=/story/…` URL)',
+    };
+  }
+  return null;
+}
+
+/**
+ * Read section 12 ("Storybook mockup") of a FEATURE-SPEC.md.
+ *
+ * @returns {{kind: 'missing'}
+ *   | {kind: 'mockup', links: string[]}
+ *   | {kind: 'na' | 'none', reason: string}
+ *   | {kind: 'empty'}}
+ */
+export function parseSpecMockup(spec) {
+  if (typeof spec !== 'string') return { kind: 'missing' };
+  const lines = spec.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^##\s+(?:12\.\s*)?Storybook mockup\b/i.test(l));
+  if (start === -1) return { kind: 'missing' };
+  let end = lines.findIndex((l, i) => i > start && /^##\s/.test(l));
+  if (end === -1) end = lines.length;
+  // Prose only: template guidance sits in `_italics_` and HTML comments.
+  const body = lines
+    .slice(start + 1, end)
+    .join('\n')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .split('\n')
+    .filter((l) => !/^\s*_.*_\s*$/.test(l))
+    .join('\n');
+
+  const links = [...body.matchAll(/(?:https?:\/\/[^\s)>\]|]+|[\w./-]*\.storybook\/products\/[^\s)>\]|]+)/g)]
+    .map((m) => m[0])
+    .filter(isMockupLink);
+  if (links.length) return { kind: 'mockup', links: [...new Set(links)] };
+
+  const escape = body.match(/^\s*(N\/A|none)\b\s*(?:—|–|--|-|:)\s*(\S.*)$/im);
+  if (escape) return { kind: escape[1].toLowerCase() === 'none' ? 'none' : 'na', reason: escape[2].trim() };
+
+  return { kind: 'empty' };
+}

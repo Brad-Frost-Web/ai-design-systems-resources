@@ -1,4 +1,4 @@
-# BFW beacon receiver (#110, #112) — the canonical copy is
+# BFW beacon receiver (#110, #112, #339) — the canonical copy is
 # `templates/.github/workflows/bfw-library-published.yml` in
 # Brad-Frost-Web/bfw-process.
 #
@@ -9,22 +9,53 @@
 # byte-identical. Either way: change the template and let the copies follow —
 # never edit a copy alone.
 #
-# When a BFW library publishes, its publish workflow sends every consumer a
-# `bfw-library-published` repository_dispatch. This workflow receives it and
-# opens the COMPLETE upgrade PR: pin bump AND `bfw-process sync` — a bare
-# version bump would leave the synced canonical files (AGENTS.md, phases,
-# checklists…) stale while doctor reports the pin as current.
+# ONE ROLLING BUMP PR PER REPO (#339). When a BFW library publishes, its
+# publish workflow sends this repo a `bfw-library-published`
+# repository_dispatch; a daily schedule runs it too, as a safety net. Every run
+# recomputes the whole set, whatever the dispatch announced:
 #
-# Idempotent: already current, or an open PR for this bump already exists →
-# exit quietly. Safe to re-fire; workflow_dispatch allows manual runs.
+#   1. Rebuild `chore/bfw-library-bumps` from the tip of the integration branch
+#      (`branchModel` in .bfw-process/config.json: gitflow → develop, trunk →
+#      the default branch; unset → develop if it exists, else the default).
+#   2. Move every `@brad-frost-web/*` entry in dependencies/devDependencies
+#      that is behind npm `latest` to `latest` — exact pins stay exact, a `^`
+#      or `~` range keeps its prefix — and run ONE `npm install`. When
+#      bfw-process moved, `bfw-process sync` and `doctor` run too: a bare pin
+#      bump would leave the synced canonical files stale.
+#   3. Make one commit, force-push it (with a lease on the tip it last saw),
+#      and open the rolling PR or update the one already open.
+#   4. Close every older `chore/bump-*` receiver PR that commit supersedes.
+#   5. Dispatch `bfw-verify.yml` on the branch and wait for the run whose
+#      `head_sha` IS the pushed commit — never a run picked by branch name.
+#   6. Squash-merge, with `sha=<that commit>`, only when that run concluded
+#      `success` with at least one job, no workflow change was dropped, and
+#      the diff touches only bump paths (package.json, package-lock.json, and
+#      what `sync` refreshes). Otherwise the PR keeps `bump-needs-look` and
+#      one comment naming why. That label is the only time a person hears.
 #
-# Known limits, by design:
-#   - The default GITHUB_TOKEN cannot push .github/workflows/ changes. If a
-#     sync updates workflow files (including this one), those changes are
-#     left out of the commit and called out in the PR body for manual
-#     application.
-#   - PRs opened with GITHUB_TOKEN don't trigger this repo's own CI runs.
-#     Close/reopen the PR (or push to its branch) if you need checks to run.
+# A branch whose tip a person pushed is never rebuilt: the receiver labels it
+# and stops until that PR is merged or closed and the branch deleted.
+#
+# What each repo needs for the merge to happen (an owner's settings, never
+# changed from here):
+#   - "Allow GitHub Actions to create and approve pull requests", or no PR opens.
+#   - A bfw-verify.yml with `workflow_dispatch`, or every PR is labelled.
+#   - A full `bfw:ship` under bfw-verify's 45 minutes: a dispatched run never
+#     gets `--context pr`, so `shipGate.ciCovers` skips nothing.
+#   - No required review, and no required check that a dispatched run cannot
+#     satisfy. GitHub does not count `workflow_dispatch` checks toward a
+#     ruleset's required checks, nor show them in the PR's checks list — which
+#     is why every comment here links the run. A refused merge is labelled
+#     with GitHub's own message.
+#   - Deploys that do not hang off an Actions `push`: a merge made with
+#     GITHUB_TOKEN starts no workflow runs.
+#
+# Still true, by design: GITHUB_TOKEN cannot push .github/workflows/ changes,
+# so a sync that changes one (this file included) is left out of the commit,
+# named in the PR body, and never auto-merged. This receiver therefore reaches
+# a repo only through a sync committed with a person's token. npm only: a repo
+# with a pnpm or yarn lockfile and no package-lock.json is skipped with a
+# warning.
 
 name: BFW library published
 
@@ -34,19 +65,34 @@ on:
   workflow_dispatch:
     inputs:
       package:
-        description: 'Package name (e.g. @brad-frost-web/bfw-process)'
-        required: true
+        description: 'Package just published (optional; only used to wait for the registry)'
+        required: false
       version:
-        description: 'Published version to upgrade to'
-        required: true
+        description: 'Its version (optional). No inputs: check every @brad-frost-web/* dependency'
+        required: false
+  schedule:
+    # Daily, off the hour (#339 §8.3): catches a missed or failed dispatch and
+    # closes receiver PRs left from before this repo had the rolling receiver.
+    - cron: '17 9 * * *'
+
+# One run per repo at a time. Overlapping triggers queue rather than cancel; a
+# queued run recomputes everything from scratch, so keeping only the newest
+# pending one loses nothing.
+concurrency:
+  group: bfw-library-bumps
+  cancel-in-progress: false
 
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   upgrade:
     runs-on: ubuntu-latest
+    # Up to 10 min of registry wait, the install, and up to 55 min waiting
+    # for bfw-verify (its 45-minute job limit plus queue time).
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -54,38 +100,315 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Upgrade and open PR
+      - name: Bump, verify and merge
         env:
           GH_TOKEN: ${{ github.token }}
-          PKG: ${{ github.event.client_payload.package || inputs.package }}
-          VERSION: ${{ github.event.client_payload.version || inputs.version }}
+          GH_REPO: ${{ github.repository }}
+          DISPATCHED_PKG: ${{ github.event.client_payload.package || inputs.package }}
+          DISPATCHED_VERSION: ${{ github.event.client_payload.version || inputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ROLLING_BRANCH: chore/bfw-library-bumps
+          LABEL: bump-needs-look
+          VERIFY_WORKFLOW: bfw-verify.yml
+          RECEIVER_NAME: bfw-process beacon
+          RECEIVER_EMAIL: beacon@users.noreply.github.com
+          REGISTRY_WAIT_ATTEMPTS: '20'
+          REGISTRY_WAIT_INTERVAL: '30'
+          VERDICT_APPEAR_SECONDS: '300'
+          VERDICT_WAIT_SECONDS: '3300'
+          POLL_INTERVAL: '20'
         run: |
           set -euo pipefail
-          PIN="$(jq -r --arg p "$PKG" '(.devDependencies[$p] // .dependencies[$p]) // empty' package.json)"
-          if [ -z "$PIN" ]; then
-            echo "$PKG is not a dependency of this repo — nothing to do."
-            exit 0
-          fi
-          if [ "$PIN" = "$VERSION" ]; then
-            echo "Already pinned to $VERSION — nothing to do."
-            exit 0
-          fi
-          SLUG="$(echo "$PKG" | sed 's|^@||; s|/|-|g')"
-          BRANCH="chore/bump-$SLUG-$VERSION"
-          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
-            echo "An open PR for $BRANCH already exists — nothing to do."
-            exit 0
-          fi
+          shopt -s inherit_errexit
 
-          npm install --save-dev "$PKG@$VERSION"
+          # --- helpers (#339): begin ---
+          PR_NUMBER=""
+          LOOKED=""
+          WORKFLOWS_NOTE=""
 
-          # bfw-process upgrades are bump + sync as one unit; other BFW
-          # libraries are a plain bump.
+          # One-line reason for a failed `gh api` call: the JSON `message`
+          # GitHub sent, else the first line gh printed.
+          gh_message() {
+            local msg
+            msg="$(jq -r '.message // empty' "$1" 2>/dev/null || true)"
+            [ -n "$msg" ] || msg="$(head -n 1 "$2" 2>/dev/null || true)"
+            printf '%s' "${msg:-no message}"
+          }
+
+          # Is version $1 older than version $2? Prints yes or no, in semver
+          # order (a prerelease sorts below its release). Exits non-zero on a
+          # version it cannot read, so callers assign the answer first and a
+          # failure stops the run instead of reading as "no".
+          version_lt() {
+            node -e '
+              const parse = (v) => {
+                const [core, pre] = v.replace(/\+.*$/, "").split(/-(.+)/);
+                return { n: core.split(".").map(Number), pre: pre ? pre.split(".") : [] };
+              };
+              const id = (a, b) => {
+                const na = /^\d+$/.test(a), nb = /^\d+$/.test(b);
+                if (na && nb) return Number(a) - Number(b);
+                if (na !== nb) return na ? -1 : 1;
+                return a < b ? -1 : a > b ? 1 : 0;
+              };
+              const cmp = (a, b) => {
+                for (let i = 0; i < 3; i++) if (a.n[i] !== b.n[i]) return a.n[i] - b.n[i];
+                if (!a.pre.length || !b.pre.length) return b.pre.length - a.pre.length;
+                for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {
+                  if (a.pre[i] === undefined) return -1;
+                  if (b.pre[i] === undefined) return 1;
+                  const c = id(a.pre[i], b.pre[i]);
+                  if (c) return c;
+                }
+                return 0;
+              };
+              const [a, b] = process.argv.slice(1).map(parse);
+              if ([a, b].some((v) => v.n.length !== 3 || v.n.some(Number.isNaN))) process.exit(2);
+              console.log(cmp(a, b) < 0 ? "yes" : "no");
+            ' "$1" "$2"
+          }
+
+          # The version a dependency spec pins: `1.2.3`, `=1.2.3`, `^1.2.3` or
+          # `~1.2.3` → 1.2.3. Anything else (a complex range, a tag, a URL,
+          # workspace:) prints nothing and is left alone.
+          spec_version() {
+            local re='^[=^~]?([0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?)$'
+            if [[ "$1" =~ $re ]]; then printf '%s' "${BASH_REMATCH[1]}"; fi
+          }
+
+          # The one way a bump asks for a person: the label, and one comment
+          # naming why. A comment identical to the newest one this receiver
+          # left is not repeated, so a daily run on an unchanged commit stays
+          # quiet. Creating the label needs only pull-requests: write.
+          needs_look() {
+            local pr="$1" body last
+            body="**Not merged:** $2"$'\n\n'"<!-- bfw-library-bumps -->"
+            LOOKED=1
+            if ! gh api "repos/$GH_REPO/labels/$LABEL" >/dev/null 2>&1; then
+              gh api -X POST "repos/$GH_REPO/labels" -f name="$LABEL" -f color=d93f0b \
+                -f description="A BFW library bump the receiver could not merge by itself" >/dev/null ||
+                echo "::warning::Could not create the $LABEL label; create it once by hand."
+            fi
+            gh api -X POST "repos/$GH_REPO/issues/$pr/labels" -f "labels[]=$LABEL" >/dev/null
+            last="$(gh api --paginate "repos/$GH_REPO/issues/$pr/comments?per_page=100" |
+              jq -rs '[.[][] | select(.body | contains("<!-- bfw-library-bumps -->"))] | last | .body // ""')"
+            if [ "$last" != "$body" ]; then
+              gh api -X POST "repos/$GH_REPO/issues/$pr/comments" -f body="$body" >/dev/null
+            fi
+            echo "::warning::#$pr needs a look: $2"
+          }
+
+          # A run that dies after the rolling PR exists still says so there.
+          on_exit() {
+            local rc=$?
+            if [ "$rc" -ne 0 ] && [ -n "$PR_NUMBER" ] && [ -z "$LOOKED" ]; then
+              needs_look "$PR_NUMBER" "the receiver run failed before it finished ($RUN_URL)." || true
+            fi
+          }
+          trap on_exit EXIT
+
+          # Close each open `chore/bump-*` PR the old receiver opened (this
+          # repo's own branch, github-actions[bot], the title it always wrote)
+          # once ./package.json pins that package at that version or later, or
+          # no longer depends on it. $1 is the rolling PR's number, or empty
+          # when ./package.json is the base branch's. The branch is deleted
+          # only if its tip is still the PR's head, so a commit someone pushed
+          # there by hand is never lost.
+          supersede_old_prs() {
+            local rolling="$1" candidates num ref sha title pkg ver spec pinned why lt
+            local re='^chore\(deps\): bump (@[^ ]+) to ([^ ]+)$'
+            candidates="$(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" |
+              jq -r --arg repo "$GH_REPO" '.[]
+                | select(.head.ref | startswith("chore/bump-"))
+                | select(.head.repo.full_name == $repo)
+                | select(.user.login == "github-actions[bot]")
+                | [.number, .head.ref, .head.sha, .title] | @tsv')"
+            while IFS=$'\t' read -r num ref sha title; do
+              [ -n "$num" ] || continue
+              if ! [[ "$title" =~ $re ]] || [ -z "$(spec_version "${BASH_REMATCH[2]}")" ]; then
+                echo "#$num: title does not parse; left open."
+                continue
+              fi
+              pkg="${BASH_REMATCH[1]}"
+              ver="${BASH_REMATCH[2]}"
+              spec="$(jq -r --arg p "$pkg" '(.dependencies // {})[$p] // (.devDependencies // {})[$p] // empty' package.json)"
+              if [ -z "$spec" ]; then
+                why="no longer depends on \`$pkg\`"
+              else
+                pinned="$(spec_version "$spec")"
+                if [ -z "$pinned" ]; then
+                  echo "#$num: $pkg is pinned as \"$spec\"; left open."
+                  continue
+                fi
+                lt="$(version_lt "$pinned" "$ver")"
+                if [ "$lt" = yes ]; then
+                  echo "#$num: $pkg is at $spec, not yet $ver; left open."
+                  continue
+                fi
+                why="already pins \`$pkg\` at \`$spec\`"
+              fi
+              if [ -n "$rolling" ]; then
+                gh api -X POST "repos/$GH_REPO/issues/$num/comments" \
+                  -f body="Superseded by #$rolling, which keeps every \`@brad-frost-web/*\` package current in one PR." >/dev/null
+              else
+                gh api -X POST "repos/$GH_REPO/issues/$num/comments" \
+                  -f body="Superseded: \`$BASE\` $why." >/dev/null
+              fi
+              gh api -X PATCH "repos/$GH_REPO/pulls/$num" -f state=closed >/dev/null
+              if git push -q --force-with-lease="refs/heads/$ref:$sha" origin ":refs/heads/$ref" 2>/dev/null; then
+                echo "#$num closed; deleted $ref."
+              else
+                echo "#$num closed; left $ref in place (its tip moved, or it is already gone)."
+              fi
+            done <<< "$candidates"
+          }
+          # --- helpers (#339): end ---
+
+          # --- base branch (#339): begin ---
+          BRANCH_MODEL=""
+          if [ -f .bfw-process/config.json ]; then
+            BRANCH_MODEL="$(jq -r '.branchModel // empty' .bfw-process/config.json)"
+          fi
+          DEFAULT_BRANCH="$(gh api "repos/$GH_REPO" | jq -r .default_branch)"
+          case "$BRANCH_MODEL" in
+            gitflow) BASE=develop ;;
+            trunk) BASE="$DEFAULT_BRANCH" ;;
+            *)
+              rc=0
+              git ls-remote --exit-code --heads origin develop >/dev/null || rc=$?
+              case "$rc" in
+                0) BASE=develop ;;
+                2) BASE="$DEFAULT_BRANCH" ;;
+                *) echo "::error::git ls-remote failed ($rc)"; exit 1 ;;
+              esac
+              ;;
+          esac
+          git fetch -q --depth=1 origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+          git checkout -q -B "$ROLLING_BRANCH" "origin/$BASE"
+          echo "Base branch: $BASE ($(git rev-parse --short HEAD))"
+          # --- base branch (#339): end ---
+
+          # --- npm only (#339): begin ---
+          if [ ! -f package-lock.json ] && { [ -f pnpm-lock.yaml ] || [ -f yarn.lock ]; }; then
+            echo "::warning::This repo uses pnpm or yarn; the BFW bump receiver supports npm only. Nothing done."
+            exit 0
+          fi
+          # --- npm only (#339): end ---
+
+          # --- rolling branch state (#339): begin ---
+          REMOTE_TIP=""
+          rc=0
+          REF_LINE="$(git ls-remote --exit-code --heads origin "$ROLLING_BRANCH")" || rc=$?
+          case "$rc" in
+            0) REMOTE_TIP="$(printf '%s' "$REF_LINE" | cut -f1)" ;;
+            2) ;;
+            *) echo "::error::git ls-remote failed ($rc)"; exit 1 ;;
+          esac
+          OPEN_PR="$(gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:$ROLLING_BRANCH" | jq -r '.[0].number // empty')"
+          PR_NUMBER="$OPEN_PR"
+          if [ -n "$REMOTE_TIP" ]; then
+            git fetch -q --depth=2 origin "+refs/heads/$ROLLING_BRANCH:refs/remotes/origin/$ROLLING_BRANCH"
+            TIP_AUTHOR="$(git log -1 --format=%ae "$REMOTE_TIP")"
+            if [ "$TIP_AUTHOR" != "$RECEIVER_EMAIL" ]; then
+              echo "$ROLLING_BRANCH ends in a commit by $TIP_AUTHOR, not this receiver. Not rebuilding it."
+              if [ -n "$OPEN_PR" ]; then
+                needs_look "$OPEN_PR" "a person has pushed to this branch, so I've stopped rebuilding it. Merge or close this PR and delete the branch, and the next run starts a fresh one."
+              fi
+              exit 0
+            fi
+          fi
+          # --- rolling branch state (#339): end ---
+
+          # --- registry wait (#339, #287): begin ---
+          # The dispatch payload is used for this alone: give npm up to ten
+          # minutes to show the version that was just announced.
+          if [ -n "${DISPATCHED_PKG:-}" ] && [ -n "${DISPATCHED_VERSION:-}" ] &&
+            jq -e --arg p "$DISPATCHED_PKG" '(.dependencies // {})[$p] // (.devDependencies // {})[$p]' package.json >/dev/null; then
+            attempt=1
+            until [ "$(npm view "$DISPATCHED_PKG@$DISPATCHED_VERSION" version 2>/dev/null || true)" = "$DISPATCHED_VERSION" ]; do
+              if [ "$attempt" -ge "$REGISTRY_WAIT_ATTEMPTS" ]; then
+                echo "::warning::$DISPATCHED_PKG@$DISPATCHED_VERSION is still not visible on npm; bumping to whatever latest is now."
+                break
+              fi
+              echo "$DISPATCHED_PKG@$DISPATCHED_VERSION not visible yet (attempt $attempt of $REGISTRY_WAIT_ATTEMPTS)."
+              attempt=$((attempt + 1))
+              sleep "$REGISTRY_WAIT_INTERVAL"
+            done
+          fi
+          # --- registry wait (#339, #287): end ---
+
+          # --- compute bumps (#339): begin ---
+          # Every @brad-frost-web/* dependency behind npm `latest` moves to it,
+          # whatever the dispatch announced. The new spec keeps the old one's
+          # prefix (exact stays exact, #328) and is written into package.json
+          # here; one `npm install` below brings the lockfile along.
+          BUMPS="$RUNNER_TEMP/bfw-bumps.tsv"
+          : > "$BUMPS"
+          declare -A LATEST=()
+          for kind in dependencies devDependencies; do
+            ENTRIES="$(jq -r --arg k "$kind" '(.[$k] // {}) | to_entries[] | select(.key | startswith("@brad-frost-web/")) | [.key, .value] | @tsv' package.json)"
+            while IFS=$'\t' read -r pkg spec; do
+              [ -n "$pkg" ] || continue
+              if [ -z "${LATEST[$pkg]+set}" ]; then
+                rc=0
+                LATEST[$pkg]="$(npm view "$pkg" dist-tags.latest 2>"$RUNNER_TEMP/npm-err")" || rc=$?
+                if [ "$rc" -ne 0 ]; then
+                  if grep -q E404 "$RUNNER_TEMP/npm-err"; then
+                    echo "$pkg is not on the public registry; left alone."
+                    LATEST[$pkg]=""
+                  else
+                    cat "$RUNNER_TEMP/npm-err"
+                    echo "::error::Could not read the latest version of $pkg from npm."
+                    exit 1
+                  fi
+                fi
+              fi
+              latest="${LATEST[$pkg]}"
+              [ -n "$latest" ] || continue
+              current="$(spec_version "$spec")"
+              if [ -z "$current" ]; then
+                echo "$pkg is pinned as \"$spec\", which this receiver does not rewrite; left alone."
+                continue
+              fi
+              lt="$(version_lt "$current" "$latest")"
+              [ "$lt" = yes ] || continue
+              prefix="${spec%%[0-9]*}"
+              if [ "$prefix" = "=" ]; then prefix=""; fi
+              new="$prefix$latest"
+              jq --arg k "$kind" --arg p "$pkg" --arg v "$new" '.[$k][$p] = $v' package.json > "$RUNNER_TEMP/package.json"
+              cat "$RUNNER_TEMP/package.json" > package.json
+              printf '%s\t%s\t%s\t%s\n' "$pkg" "$kind" "$spec" "$new" >> "$BUMPS"
+              echo "$pkg ($kind): $spec → $new"
+            done <<< "$ENTRIES"
+          done
+          # --- compute bumps (#339): end ---
+
+          # --- nothing behind (#339): begin ---
+          if [ ! -s "$BUMPS" ]; then
+            echo "Every @brad-frost-web/* dependency is at npm latest on $BASE."
+            if [ -n "$OPEN_PR" ]; then
+              gh api -X POST "repos/$GH_REPO/issues/$OPEN_PR/comments" -f body="Already current on \`$BASE\`." >/dev/null
+              gh api -X PATCH "repos/$GH_REPO/pulls/$OPEN_PR" -f state=closed >/dev/null
+              PR_NUMBER=""
+            fi
+            if [ -n "$REMOTE_TIP" ]; then
+              git push -q --force-with-lease="refs/heads/$ROLLING_BRANCH:$REMOTE_TIP" origin ":refs/heads/$ROLLING_BRANCH" ||
+                echo "Left $ROLLING_BRANCH in place: its tip moved."
+            fi
+            supersede_old_prs ""
+            exit 0
+          fi
+          # --- nothing behind (#339): end ---
+
+          # --- install and sync (#339): begin ---
+          npm install --no-audit --no-fund
           DOCTOR_REPORT=""
-          if [ "$PKG" = "@brad-frost-web/bfw-process" ]; then
+          if cut -f1 "$BUMPS" | grep -qx '@brad-frost-web/bfw-process'; then
+            # bfw-process upgrades are bump + sync as one unit.
             npx --no bfw-process sync
             DOCTOR_REPORT="$(npx --no bfw-process doctor 2>&1 || true)"
           fi
+          # --- install and sync (#339): end ---
 
           # GITHUB_TOKEN cannot push workflow changes — drop them from the
           # commit and flag them for manual application.
@@ -119,12 +442,10 @@ jobs:
           # `git status --porcelain -uall` rather than `git diff --quiet`, for
           # the reason the guard above spells out (#250, #252): `git diff` is
           # silent on an untracked path, so an upgrade whose only change is a
-          # CREATED file would be reported as "no changes" and the dispatch
-          # would exit 0 — a green run with no PR. Today nothing reaches this
-          # check without a tracked-file change first (`npm install
-          # --save-dev` rewrites package.json and the lockfile, and an
-          # already-current pin exits earlier), so this is the same fix
-          # applied one screen down before a future path needs it.
+          # CREATED file would be reported as "no changes" and the run would
+          # exit 0 — a green run with no PR. Nothing reaches this check today
+          # without a tracked-file change first (a bump has already rewritten
+          # package.json), so this is a guard for a future path.
           #
           # Assigned first, then tested — NOT `if [ -z "$(git status …)" ]`.
           # `set -e` is disabled inside an `if` condition and `[` reads the
@@ -141,22 +462,52 @@ jobs:
           fi
           # --- nothing-to-commit check (#252): end ---
 
-          git config user.name "bfw-process beacon"
-          git config user.email "beacon@users.noreply.github.com"
-          git switch -c "$BRANCH"
+          # --- commit and push (#339): begin ---
+          git config user.name "$RECEIVER_NAME"
+          git config user.email "$RECEIVER_EMAIL"
           git add -A
-          git commit -m "chore(deps): bump $PKG to $VERSION"
-          git push -u origin "$BRANCH"
+          {
+            echo "chore(deps): bump @brad-frost-web packages"
+            echo
+            while IFS=$'\t' read -r pkg kind from to; do
+              echo "- $pkg: $from → $to"
+            done < "$BUMPS"
+          } > "$RUNNER_TEMP/commit-msg"
+          git commit -q -F "$RUNNER_TEMP/commit-msg"
+          # The same tree on the same base as the branch already carries is
+          # not pushed again, so an unchanged daily run keeps its verdict.
+          SAME=""
+          if [ -n "$REMOTE_TIP" ]; then
+            REMOTE_TREE="$(git rev-parse "$REMOTE_TIP^{tree}")"
+            REMOTE_PARENT="$(git rev-parse --verify -q "$REMOTE_TIP^" || true)"
+            if [ "$REMOTE_TREE" = "$(git rev-parse 'HEAD^{tree}')" ] && [ "$REMOTE_PARENT" = "$(git rev-parse HEAD^)" ]; then
+              SAME=1
+            fi
+          fi
+          if [ -n "$SAME" ]; then
+            HEAD_SHA="$REMOTE_TIP"
+            echo "$ROLLING_BRANCH already carries this bump at $HEAD_SHA."
+          else
+            git push -q --force-with-lease="refs/heads/$ROLLING_BRANCH:$REMOTE_TIP" origin "HEAD:refs/heads/$ROLLING_BRANCH"
+            HEAD_SHA="$(git rev-parse HEAD)"
+            echo "Pushed $ROLLING_BRANCH at $HEAD_SHA."
+          fi
+          # --- commit and push (#339): end ---
 
+          # --- rolling PR (#339): begin ---
           BODY="$RUNNER_TEMP/pr-body.md"
           {
-            echo "Automated upgrade from the BFW publish beacon (bfw-process#110)."
+            echo "Keeps every \`@brad-frost-web/*\` dependency at npm \`latest\` in one PR (bfw-process#339). The receiver rebuilds it from \`$BASE\` on every release and once a day, and merges it when \`$VERIFY_WORKFLOW\` passes on this exact commit and the diff is bump-only. Otherwise it is labelled \`$LABEL\` with a comment saying why."
             echo
-            echo "- Bumps \`$PKG\` from \`$PIN\` to \`$VERSION\`"
-            if [ "$PKG" = "@brad-frost-web/bfw-process" ]; then
-              echo "- Re-ran \`bfw-process sync\` so the canonical files match the new version"
+            echo "| Package | Section | From | To |"
+            echo "|---|---|---|---|"
+            while IFS=$'\t' read -r pkg kind from to; do
+              echo "| [\`$pkg\`](https://www.npmjs.com/package/$pkg) | $kind | \`$from\` | \`$to\` |"
+            done < "$BUMPS"
+            if [ -n "$DOCTOR_REPORT" ]; then
+              echo
+              echo "Re-ran \`bfw-process sync\` so the canonical files match the new version."
             fi
-            echo "- Changelog: https://github.com/${PKG#@}/blob/main/CHANGELOG.md"
             if [ -n "$WORKFLOWS_NOTE" ]; then
               echo
               echo "> [!IMPORTANT]"
@@ -174,7 +525,158 @@ jobs:
               echo
               echo "</details>"
             fi
+            echo
+            echo "bfw-head-sha: $HEAD_SHA"
           } > "$BODY"
-          gh pr create \
-            --title "chore(deps): bump $PKG to $VERSION" \
-            --body-file "$BODY"
+          TITLE="chore(deps): bump @brad-frost-web packages"
+          if [ -n "$OPEN_PR" ]; then
+            gh api -X PATCH "repos/$GH_REPO/pulls/$OPEN_PR" -f title="$TITLE" -f base="$BASE" -F body=@"$BODY" >/dev/null
+            PR_NUMBER="$OPEN_PR"
+          else
+            rc=0
+            gh api -X POST "repos/$GH_REPO/pulls" -f title="$TITLE" -f head="$ROLLING_BRANCH" -f base="$BASE" \
+              -F body=@"$BODY" > "$RUNNER_TEMP/pr.json" 2> "$RUNNER_TEMP/pr.err" || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              echo "::error::Could not open the rolling PR: $(gh_message "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/pr.err"). If it names GitHub Actions, turn on \"Allow GitHub Actions to create and approve pull requests\" in this repo's Actions settings."
+              exit 1
+            fi
+            PR_NUMBER="$(jq -r .number "$RUNNER_TEMP/pr.json")"
+          fi
+          echo "Rolling PR: #$PR_NUMBER"
+          # --- rolling PR (#339): end ---
+
+          # --- supersede (#339): begin ---
+          supersede_old_prs "$PR_NUMBER"
+          # --- supersede (#339): end ---
+
+          # --- bump-only paths (#339): begin ---
+          # What a bump may touch and still merge by itself: the two npm files,
+          # and what `bfw-process sync` refreshes — Brad's released content,
+          # where hand edits are overwritten anyway. `.bfw-process/config.json`
+          # only when nothing changed but the version markers sync owns.
+          # Anything else (CLAUDE.md, SPEC.md, .claude/settings.json, source)
+          # needs a person.
+          NON_BUMP=()
+          git diff --no-renames --name-only -z "origin/$BASE" HEAD > "$RUNNER_TEMP/changed"
+          while IFS= read -r -d '' f; do
+            case "$f" in
+              package.json | package-lock.json | AGENTS.md | .github/PULL_REQUEST_TEMPLATE.md) ;;
+              .microagents/* | .github/ISSUE_TEMPLATE/*) ;;
+              .bfw-process/phases/* | .bfw-process/checklists/* | .bfw-process/templates/* | .bfw-process/hooks/*) ;;
+              .bfw-process/config.json)
+                before="$(git show "origin/$BASE:$f" 2>/dev/null | jq -S 'del(.lastSyncedVersion, .version)' 2>/dev/null || true)"
+                after="$(git show "HEAD:$f" | jq -S 'del(.lastSyncedVersion, .version)' 2>/dev/null || true)"
+                if [ -z "$before" ] || [ "$before" != "$after" ]; then
+                  NON_BUMP+=("$f (beyond lastSyncedVersion and version)")
+                fi
+                ;;
+              *) NON_BUMP+=("$f") ;;
+            esac
+          done < "$RUNNER_TEMP/changed"
+          # --- bump-only paths (#339): end ---
+
+          # --- exact-SHA verdict (#339): begin ---
+          # GITHUB_TOKEN pushes start no workflow runs, so the receiver
+          # dispatches bfw-verify itself and takes its verdict ONLY from a run
+          # whose head_sha is the commit it pushed (a branch-name lookup once
+          # returned a deleted branch's verdict, #228). No run, a cancelled
+          # run, a run with no jobs, or a timeout is "no verdict", never green.
+          # The dispatch passes no input: bfw-verify adds `--context pr` only
+          # on pull_request, so the full gate runs.
+          VERDICT=""
+          VERDICT_REASON=""
+          RUN_ID=""
+          RUN_LINK=""
+          RUNS_API="repos/$GH_REPO/actions/workflows/$VERIFY_WORKFLOW/runs?event=workflow_dispatch&head_sha=$HEAD_SHA&per_page=50"
+          if ! git cat-file -e "HEAD:.github/workflows/$VERIFY_WORKFLOW" 2>/dev/null; then
+            VERDICT_REASON="no verdict: this repo has no \`.github/workflows/$VERIFY_WORKFLOW\`."
+          else
+            # A commit verified before keeps that run's verdict (a person can
+            # re-run it from the Actions tab); only a cancelled run, or none,
+            # is dispatched again.
+            RUN_ID="$(gh api "$RUNS_API" | jq -r --arg sha "$HEAD_SHA" '[.workflow_runs[]
+              | select(.head_sha == $sha)] | max_by(.id) | select(. != null and .conclusion != "cancelled") | .id')"
+            if [ -n "$RUN_ID" ]; then
+              echo "Reusing $VERIFY_WORKFLOW run $RUN_ID for $HEAD_SHA."
+            else
+              KNOWN_MAX="$(gh api "$RUNS_API" | jq -r --arg sha "$HEAD_SHA" '[.workflow_runs[] | select(.head_sha == $sha) | .id] | max // 0')"
+              rc=0
+              gh api -X POST "repos/$GH_REPO/actions/workflows/$VERIFY_WORKFLOW/dispatches" -f ref="$ROLLING_BRANCH" \
+                > "$RUNNER_TEMP/dispatch.json" 2> "$RUNNER_TEMP/dispatch.err" || rc=$?
+              if [ "$rc" -ne 0 ]; then
+                VERDICT_REASON="no verdict: GitHub refused to dispatch \`$VERIFY_WORKFLOW\` ($(gh_message "$RUNNER_TEMP/dispatch.json" "$RUNNER_TEMP/dispatch.err")). Its copy here may lack \`workflow_dispatch\`."
+              else
+                deadline=$((SECONDS + VERDICT_APPEAR_SECONDS))
+                while :; do
+                  RUN_ID="$(gh api "$RUNS_API" | jq -r --arg sha "$HEAD_SHA" --argjson known "$KNOWN_MAX" '[.workflow_runs[]
+                    | select(.head_sha == $sha and .id > $known)] | max_by(.id) | .id // empty')"
+                  if [ -n "$RUN_ID" ] || [ "$SECONDS" -ge "$deadline" ]; then break; fi
+                  sleep "$POLL_INTERVAL"
+                done
+                if [ -z "$RUN_ID" ]; then
+                  VERDICT_REASON="no verdict: no \`$VERIFY_WORKFLOW\` run for \`$HEAD_SHA\` appeared within $((VERDICT_APPEAR_SECONDS / 60)) minutes of the dispatch."
+                fi
+              fi
+            fi
+            if [ -n "$RUN_ID" ]; then
+              deadline=$((SECONDS + VERDICT_WAIT_SECONDS))
+              while :; do
+                gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
+                RUN_STATUS="$(jq -r .status "$RUNNER_TEMP/run.json")"
+                if [ "$RUN_STATUS" = completed ] || [ "$SECONDS" -ge "$deadline" ]; then break; fi
+                sleep "$POLL_INTERVAL"
+              done
+              RUN_LINK="$(jq -r .html_url "$RUNNER_TEMP/run.json")"
+              RUN_SHA="$(jq -r .head_sha "$RUNNER_TEMP/run.json")"
+              CONCLUSION="$(jq -r '.conclusion // empty' "$RUNNER_TEMP/run.json")"
+              JOBS=0
+              if [ "$RUN_SHA" = "$HEAD_SHA" ] && [ "$RUN_STATUS" = completed ] && [ "$CONCLUSION" = success ]; then
+                JOBS="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" | jq -r '.total_count // 0')"
+              fi
+              if [ "$RUN_SHA" != "$HEAD_SHA" ]; then
+                VERDICT_REASON="no verdict: run $RUN_LINK is not for \`$HEAD_SHA\`."
+              elif [ "$RUN_STATUS" != completed ]; then
+                VERDICT_REASON="no verdict: \`$VERIFY_WORKFLOW\` did not finish within $((VERDICT_WAIT_SECONDS / 60)) minutes ($RUN_LINK)."
+              elif [ "$CONCLUSION" != success ]; then
+                VERDICT_REASON="\`$VERIFY_WORKFLOW\` concluded \`${CONCLUSION:-none}\` on \`$HEAD_SHA\` ($RUN_LINK)."
+              elif [ "$JOBS" -eq 0 ]; then
+                VERDICT_REASON="no verdict: \`$VERIFY_WORKFLOW\` run $RUN_LINK ran no jobs."
+              else
+                VERDICT=success
+                echo "$VERIFY_WORKFLOW passed on $HEAD_SHA: $RUN_LINK"
+              fi
+            fi
+          fi
+          # --- exact-SHA verdict (#339): end ---
+
+          # --- merge (#339): begin ---
+          REASONS=()
+          if [ -n "$VERDICT_REASON" ]; then REASONS+=("$VERDICT_REASON"); fi
+          if [ -n "$WORKFLOWS_NOTE" ]; then
+            REASONS+=("workflow changes need a human push ($(printf '%s' "$WORKFLOWS_NOTE" | paste -sd, -)); see the note in the PR body.")
+          fi
+          if [ "${#NON_BUMP[@]}" -gt 0 ]; then
+            REASONS+=("the diff is not bump-only: $(IFS=,; printf '%s' "${NON_BUMP[*]}").")
+          fi
+          if [ "${#REASONS[@]}" -eq 0 ] && [ "$VERDICT" = success ]; then
+            rc=0
+            gh api -X PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge" -f merge_method=squash -f sha="$HEAD_SHA" \
+              -f commit_title="chore(deps): bump @brad-frost-web packages (#$PR_NUMBER)" \
+              > "$RUNNER_TEMP/merge.json" 2> "$RUNNER_TEMP/merge.err" || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              REASONS+=("GitHub refused the merge: $(gh_message "$RUNNER_TEMP/merge.json" "$RUNNER_TEMP/merge.err") (the verify run passed: $RUN_LINK).")
+            else
+              echo "Merged #$PR_NUMBER at $HEAD_SHA."
+              gh api -X DELETE "repos/$GH_REPO/issues/$PR_NUMBER/labels/$LABEL" >/dev/null 2>&1 || true
+              if git ls-remote --exit-code --heads origin "$ROLLING_BRANCH" >/dev/null; then
+                git push -q --force-with-lease="refs/heads/$ROLLING_BRANCH:$HEAD_SHA" origin ":refs/heads/$ROLLING_BRANCH" ||
+                  echo "Left $ROLLING_BRANCH in place: its tip moved."
+              fi
+              exit 0
+            fi
+          fi
+          if [ "${#REASONS[@]}" -eq 0 ]; then
+            REASONS+=("no verdict for \`$HEAD_SHA\`.")
+          fi
+          needs_look "$PR_NUMBER" "\`${HEAD_SHA:0:7}\`: ${REASONS[*]}"
+          # --- merge (#339): end ---

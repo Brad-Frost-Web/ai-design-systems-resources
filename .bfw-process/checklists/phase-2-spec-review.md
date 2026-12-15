@@ -29,6 +29,7 @@ Use this when reviewing a `FEATURE-SPEC.md` before promoting it to `status: appr
 - [ ] **Tech decisions** — stack choices and rationale for any non-defaults
 - [ ] **Accessibility requirements** — any specific WCAG targets beyond baseline
 - [ ] **Open questions** — unknowns needing human input
+- [ ] **Storybook mockup** — for new UI, links the story in Eddie's Storybook and the Eddie PR, and fills the Eddie inventory; `N/A — <reason>` when there's no UI (§2.19). Review the mockup in Storybook before approving.
 
 ## Quality checks
 
@@ -37,6 +38,7 @@ Use this when reviewing a `FEATURE-SPEC.md` before promoting it to `status: appr
 - [ ] User flows read like sentences a non-engineer can follow
 - [ ] Every non-default tech decision has a written rationale
 - [ ] Every open question is actually answerable (not rhetorical)
+- [ ] The request for review links §10 at the pinned commit (`blob/<sha>/FEATURE-SPEC.md#10-open-questions`), not the bare PR or the diff (§4.2)
 - [ ] No section says `TODO` or is empty
 - [ ] The spec describes *this branch's work*, not the project — if it reads like a project charter, it belongs in `SPEC.md`
 - [ ] Scope is narrow enough that "done" is unambiguous

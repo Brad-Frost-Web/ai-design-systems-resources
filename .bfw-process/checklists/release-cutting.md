@@ -140,7 +140,7 @@ Publishing is the **owner's** step, always — the one irreversible outward acti
 - [ ] Verify both remotes are in sync and the two trees agree afterwards — don't trust push output, which can report a protection warning and a successful ref update in the same breath.
 - [ ] Delete the release branch: `git branch -d release/<version> && git push origin :release/<version>`
 - [ ] **Close the issues that shipped.** Gitflow does not auto-close: GitHub honours `Fixes #N` only into the default branch, and these PRs landed on `develop` (§9.6). Per issue: `gh issue close <N> --comment "Shipped in v<version>."`
-- [ ] Consumers: on the automated model the beacon fans a `bfw-library-published` dispatch out to every org repo that pins the package, so their upgrade PRs open within minutes. A beacon that cannot do its job **fails the run** — no `BFW_FANOUT_TOKEN`, an org listing it can't read, a dispatch that bounces (#227) — and records nothing, so it stays owed until a re-run on `main` delivers it (Phase 5). Success leaves a `bfw-beacon.json` receipt on the Release. What it cannot reach is a consumer with no receiver installed; `bfw-process doctor`'s freshness reporting and a reconciliation sweep that is **filed but not yet built** (#113) are the backstops for those.
+- [ ] Consumers: on the automated model the beacon fans a `bfw-library-published` dispatch out to every org repo that pins the package, so each one's rolling bump PR is rebuilt within minutes and merges itself when its gate is green (#339); look for `bump-needs-look` for the ones that can't. A beacon that cannot do its job **fails the run** — no `BFW_FANOUT_TOKEN`, an org listing it can't read, a dispatch that bounces (#227) — and records nothing, so it stays owed until a re-run on `main` delivers it (Phase 5). Success leaves a `bfw-beacon.json` receipt on the Release. What it cannot reach is a consumer with no receiver installed; `bfw-process doctor`'s freshness reporting and a reconciliation sweep that is **filed but not yet built** (#113) are the backstops for those.
 
 ---
 
@@ -149,7 +149,7 @@ Publishing is the **owner's** step, always — the one irreversible outward acti
 | Step | Who does it | Why not automated |
 |---|---|---|
 | Merging the release PR into `main` | **A human** | On the automated model that merge is the publish — the irreversible outward action. An agent prepares and stops. |
-| `BFW_OWNER_OVERRIDE=1` | **A BFW co-owner, on explicit instruction** | Bypassing the ship gate is non-delegable human authority (§7). An agent never runs it, in any phase, for any reason. |
+| `BFW_OWNER_OVERRIDE=1` | **A config-listed owner, on explicit instruction** | Bypassing the ship gate is non-delegable human authority (§7). An agent never runs it, in any phase, for any reason. |
 | `npm publish` on the manual model | **The owner** | Same reason: publishing is outward and irreversible. |
 | Reconciling the CHANGELOG against merged PRs | A human or agent, by hand (Phase 0) | The changelog gates assert a heading, not completeness, and they exempt release branches (#203). |
 | Closing the shipped issues | A human or agent, by hand | Gitflow merges into `develop` never fire closing keywords (§9.6). Nothing closes them for you. |
