@@ -1,14 +1,14 @@
 {
-  "checkedAt": "2026-12-20T13:00:06.881Z",
+  "checkedAt": "2026-12-20T21:00:07.299Z",
   "from": "2026-08-30",
   "through": "2026-12-20",
-  "coverageThrough": "2026-12-20T13:00:05.527Z",
+  "coverageThrough": "2026-12-20T21:00:05.657Z",
   "counts": {
     "historyPages": 5,
-    "parents": 869,
-    "replyPages": 2,
-    "threads": 2,
-    "messages": 3,
+    "parents": 870,
+    "replyPages": 1,
+    "threads": 1,
+    "messages": 2,
     "links": 0
   },
   "pendingReview": 17,
