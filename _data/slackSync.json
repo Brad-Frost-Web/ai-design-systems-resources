@@ -1,15 +1,15 @@
 {
-  "checkedAt": "2026-12-24T13:00:07.099Z",
+  "checkedAt": "2026-12-24T15:46:44.820Z",
   "from": "2026-08-30",
   "through": "2026-12-24",
-  "coverageThrough": "2026-12-24T13:00:05.778Z",
+  "coverageThrough": "2026-12-24T15:46:43.756Z",
   "counts": {
     "historyPages": 5,
     "parents": 871,
-    "replyPages": 1,
-    "threads": 1,
-    "messages": 2,
-    "links": 1
+    "replyPages": 0,
+    "threads": 0,
+    "messages": 0,
+    "links": 0
   },
   "pendingReview": 18,
   "engine": "owned-slack-api",
