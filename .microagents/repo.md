@@ -29,7 +29,7 @@ that you did.
 This project has a mode set in `.bfw-process/config.json` (`full` or `quick`).
 
 - **Full mode:** Six-phase process enforced. `FEATURE-SPEC.md` must have `status: approved` before Phase 3 begins, for work meeting the §4.3 threshold. Phase 5 → 6 is a hard gate via `npm run bfw:ship`.
-- **Quick mode:** Phase gates skipped, `FEATURE-SPEC.md` optional, ship-readiness checks off. The three non-negotiables above **still apply**.
+- **Quick mode:** Phase gates skipped, `FEATURE-SPEC.md` optional. The ship gate follows `hardGates.shipReadiness`, not this label: if the gate is declared, `npm run bfw:ship` runs. The three non-negotiables above **still apply**.
 
 ## "Do it for real now"
 

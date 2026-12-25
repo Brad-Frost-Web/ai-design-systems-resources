@@ -29,9 +29,9 @@
    - **New recipes** → PR to `eddie-recipes` with a Storybook story. Reference the PR from the closing comment on the `process-finding.md` issue that triggered the extraction.
    - **New patterns or decisions** → update the relevant Notion SOP page.
    - **Stack deviations** → document in the project's `README.md`: what changed, and why.
-   - **Spec amendments** → ensure every amendment is captured in `SPEC.md` frontmatter, with references to the issues or PRs that prompted the change.
+   - **Spec amendments** → if this work changed what the *project* is, capture that in `SPEC.md`'s `amendments` frontmatter, with references to the issues or PRs that prompted the change.
 6. **Capture follow-ups as GitHub issues, not as mental notes.** Any future features, known debt, or "we'll get to it" items → file them immediately using `feature.md`, `bug.md`, or `process-finding.md` with `someday-maybe` or `nice-to-have` severity. Future-you will never remember; future-agent will never find a TODO comment.
-7. **Update `SPEC.md` status.** `status: approved` → `status: shipped`.
+7. **Delete `FEATURE-SPEC.md` when the branch merges**, in the merge commit or immediately after it, never earlier (AGENTS.md §4.2). The project's `SPEC.md` keeps its status: it describes the project, not this branch.
 8. **Process retrospective (mandatory).** The process itself gets audited — not the project. This is how bfw-process improves. Answer these questions and file issues for anything actionable:
 
    - **What did bfw-process get right?** Which rules, checklists, or phase gates caught real problems or guided good decisions?
@@ -47,7 +47,7 @@
 - A live, deployed build at the expected URL
 - Documentation updated in all the places it needs to be
 - Follow-ups captured where future-you will find them
-- `SPEC.md` status updated
+- `FEATURE-SPEC.md` gone from the integration branch
 - A close-out that stands on its own: done, or parked with the remainder filed and linked (§2.17)
 
 ## Quick mode note

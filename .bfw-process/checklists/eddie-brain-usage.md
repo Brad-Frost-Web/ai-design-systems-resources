@@ -26,7 +26,7 @@ Quick-reference for the `eddie-brain` MCP tools and when to use each. Full rules
 
 ## Phase 3 component inventory
 
-- [ ] For every UI element in `SPEC.md`, run `eddie_search` and `eddie_compose_recipe`
+- [ ] For every UI element in `FEATURE-SPEC.md`, run `eddie_search` and `eddie_compose_recipe`
 - [ ] For every composing component, run `eddie_get_component`
 - [ ] For every design value (color, spacing, typography), run `eddie_get_token`
 - [ ] File upstream issues for every gap before Phase 4 begins

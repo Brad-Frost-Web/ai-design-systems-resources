@@ -8,7 +8,7 @@ Use this before declaring Phase 1 complete.
 - [ ] Mode is confirmed (full / quick)
 - [ ] All obvious ambiguities in the brief have been surfaced as questions
 - [ ] Questions that can't be answered without a human have been logged
-- [ ] If the mode is Full, the human has been told Phase 2 is next and `SPEC.md` is needed
+- [ ] If the mode is Full, the human has been told Phase 2 is next and `FEATURE-SPEC.md` is needed when the work meets the §4.3 threshold
 - [ ] If the mode is Quick, the human knows the quick-mode contract (§2 rules stay on, everything else is relaxed)
 
 ## Improvement work — when there's no feature brief (§6.1)
