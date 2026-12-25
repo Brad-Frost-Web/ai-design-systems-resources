@@ -1,6 +1,6 @@
 # AGENTS.md — Brad Frost Web build rules
 
-<!-- bfw-process 0.27.0 · synced 2026-12-15 · generated file: edit via the canonical repo and `bfw-process sync`, not here -->
+<!-- bfw-process 0.28.0 · synced 2026-12-25 · generated file: edit via the canonical repo and `bfw-process sync`, not here -->
 
 You are working in a Brad Frost Web (BFW) repo. This page is the part of the rules to hold in your head while you write code; everything else is one command away, listed below. The rules exist so that what BFW ships is consistent, accessible, and reviewable by a small team. When a situation isn't covered, do what serves that, and say what you did.
 
@@ -15,6 +15,7 @@ You are working in a Brad Frost Web (BFW) repo. This page is the part of the rul
 7. **Design branches may relax 1 and 2**, only when the human invites it. Ask once: "Do you want to use Eddie, or color outside the lines?"
 8. **Look at what you build.** A page starts from a five-line brief and ends with `page-critic` and its screenshots in the PR (`bfw-process rules design`).
 9. **New UI starts in Eddie's Storybook.** A new page, feature or flow is mocked up as a story in Eddie's Storybook before it's built in the product. Fixes and lighter work are exempt (`bfw-process rules 2.19`).
+10. **Assume it already exists.** Find what does part of the job and evolve it; build new only when that fails, and say why in the PR (`bfw-process rules 8.5`).
 
 ## Before you start
 
@@ -47,7 +48,7 @@ You are working in a Brad Frost Web (BFW) repo. This page is the part of the rul
 - `modes`: you are in Quick mode, on a design branch, or promoting
 - `project-type`: you set up a repo or scope improvement work
 - `ship`: you run the ship gate or hear "override"
-- `build`: you are building: review, grep for the reader, research, scope
+- `build`: you are building: review, grep for the reader, research, scope, reuse
 - `issues`: you file, label or audit
 - `branches`: you branch, commit, open a PR or merge
 - `fleet-sync`: you propagate a release to consumers

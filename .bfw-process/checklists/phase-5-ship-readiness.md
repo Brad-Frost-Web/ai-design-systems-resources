@@ -37,7 +37,7 @@ When you've written the scripts, **turn the gate on yourself**: set `hardGates.s
 ## Manual checks (not automated, but still required)
 
 - [ ] No `@brad-frost-web/*` dependency is more than 1 minor version behind the latest published on npm (`npm outdated @brad-frost-web/eddie-design-tokens @brad-frost-web/eddie-web-components @brad-frost-web/eddie-recipes @brad-frost-web/eddie-icons`); no pre-release versions in production dependencies unless intentional and documented (AGENTS.md §2.8)
-- [ ] Each user flow from `SPEC.md` has been walked through by a human
+- [ ] Each user flow from `FEATURE-SPEC.md` (or the issue, below the §4.3 threshold) has been walked through by a human
 - [ ] Cross-browser spot check completed (Chrome + Firefox minimum)
 - [ ] Empty states handled
 - [ ] Error states handled

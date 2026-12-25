@@ -32,7 +32,7 @@ If you're closing a Phase 4 task without a test, you're closing it wrong. This a
 
 - **Logic:** pure functions, data transforms, state machines. Full coverage of edge cases.
 - **Behavior:** user interactions on components. Click, type, submit — does the right thing happen?
-- **Spec flows:** each user flow in `SPEC.md` has at least one Playwright test walking through it.
+- **Spec flows:** each user flow in `FEATURE-SPEC.md` has at least one Playwright test walking through it.
 - **a11y:** axe assertions on key pages and components.
 - **Regressions:** every bug fix includes a test that would have caught the bug.
 - **External processes, for real, at least once:** if a module shells out to `git`, `gh`, `npm`, a CLI, or a daemon, **at least one test executes that binary for real** against a throwaway fixture, in the default suite. Fakes test decisions; they can never test the command line, because argv-matching asserts the command you *meant* to send. See `AGENTS.md` §2.13.

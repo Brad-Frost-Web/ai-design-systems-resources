@@ -26,7 +26,9 @@ const TEMPLATE_TAG = /^ed-p-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TRAILING_NOISE = /\s*(?:-->|--}}|#}|\*\/|\{%-?\s*endcomment\s*-?%\}|-?%\})\s*$/;
 
 /**
- * Read the `eddie-template` declaration from a page's source.
+ * Read the `eddie-template` declaration from a page's source. `eddieTemplate`
+ * is accepted too: Eleventy front matter is read with dot access, so authors
+ * there write the camelCase key (#306). `eddieMockup` likewise below.
  *
  * @param {string|null|undefined} content
  * @returns {null
@@ -40,7 +42,7 @@ export function parseTemplateDeclaration(content) {
 
   const head = content.split(/\r?\n/, DECLARATION_SCAN_LINES);
   for (const line of head) {
-    const m = line.match(/eddie-template\s*:\s*(.*)$/);
+    const m = line.match(/eddie(?:-template|Template)\s*:\s*(.*)$/);
     if (!m) continue;
 
     const value = m[1].replace(TRAILING_NOISE, '').trim().replace(/^["']|["']$/g, '').trim();
@@ -239,7 +241,7 @@ export function parseMockupDeclaration(content) {
 
   const head = content.split(/\r?\n/, DECLARATION_SCAN_LINES);
   for (const line of head) {
-    const m = line.match(/eddie-mockup\s*:\s*(.*)$/);
+    const m = line.match(/eddie(?:-mockup|Mockup)\s*:\s*(.*)$/);
     if (!m) continue;
 
     // Unquote only a value wrapped whole: a reason may END with a quotation.

@@ -15,8 +15,8 @@
 # recomputes the whole set, whatever the dispatch announced:
 #
 #   1. Rebuild `chore/bfw-library-bumps` from the tip of the integration branch
-#      (`branchModel` in .bfw-process/config.json: gitflow → develop, trunk →
-#      the default branch; unset → develop if it exists, else the default).
+#      (.bfw-process/config.json: `integrationBranch` when set (#308), else
+#      `branchModel`: gitflow → develop, trunk → the default branch; unset → develop if it exists, else the default).
 #   2. Move every `@brad-frost-web/*` entry in dependencies/devDependencies
 #      that is behind npm `latest` to `latest` — exact pins stay exact, a `^`
 #      or `~` range keeps its prefix — and run ONE `npm install`. When
@@ -91,12 +91,13 @@ jobs:
   upgrade:
     runs-on: ubuntu-latest
     # Up to 10 min of registry wait, the install, and up to 55 min waiting
-    # for bfw-verify (its 45-minute job limit plus queue time).
+    # for bfw-verify (its 45-minute job limit plus queue time). `sync` raises
+    # both when shipGate.ciTimeoutMinutes gives that gate longer (#300).
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
 
@@ -266,11 +267,14 @@ jobs:
 
           # --- base branch (#339): begin ---
           BRANCH_MODEL=""
+          INTEGRATION_BRANCH=""
           if [ -f .bfw-process/config.json ]; then
+            INTEGRATION_BRANCH="$(jq -r '.integrationBranch // empty' .bfw-process/config.json)"
             BRANCH_MODEL="$(jq -r '.branchModel // empty' .bfw-process/config.json)"
           fi
           DEFAULT_BRANCH="$(gh api "repos/$GH_REPO" | jq -r .default_branch)"
-          case "$BRANCH_MODEL" in
+          case "${INTEGRATION_BRANCH:+declared}$BRANCH_MODEL" in
+            declared*) BASE="$INTEGRATION_BRANCH" ;;
             gitflow) BASE=develop ;;
             trunk) BASE="$DEFAULT_BRANCH" ;;
             *)

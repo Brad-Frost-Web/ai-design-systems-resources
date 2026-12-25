@@ -84,9 +84,8 @@ A branch that has been sitting on `develop` for weeks predates gates that have s
 
 - [ ] Open it: `gh pr create --base main --head release/<version> --title "chore(release): <version>"`, with the CHANGELOG section for this version as the body.
 - [ ] **Confirm which checks actually run on this PR — don't assume a net that isn't there.** `ls .github/workflows/` and read the triggers:
-  - `bfw-verify.yml` (shipped to every consumer by `sync`) runs on every `pull_request` and starts with `npm ci`, so it reds on a desynced lockfile too.
-  - `release-preflight.yml` asserts `npm ci` on PRs into `main` from `release/*` and `hotfix/*` only. **It exists in the bfw-process repo and is not part of the consumer template set** — a library that has never copied it has one fewer gate here.
-  - Either way, **this PR is the last place a desynced lockfile fails recoverably.** After the merge it fails on the publish runner, with the version already on `main`, un-tagged and un-published, and recovery costs a hotfix (#148).
+  - `bfw-verify.yml` (shipped to every consumer by `sync`) runs on every `pull_request` and starts with `npm ci`, so it goes red on a lockfile that doesn't match `package.json`. That is the release lockfile check; there is no separate one (#258).
+  - **This PR is the last place a desynced lockfile fails recoverably.** After the merge it fails on the publish runner, with the version already on `main`, un-tagged and un-published, and recovery costs a hotfix (#148).
 - [ ] **A human merges.** The review already happened on the feature PRs; this merge is the irreversible outward action, and on the automated model it *is* the publish. An agent prepares the PR and stops. Never `BFW_OWNER_OVERRIDE=1` — owner bypass of the ship gate is non-delegable human authority (§7).
 - [ ] Do **not** tag by hand and do **not** `npm publish` by hand on the automated model. You would race the workflow, and hand-tagging from a local clone is how a tag lands on the wrong commit.
 
@@ -120,15 +119,17 @@ Then read **which job** failed — the pipeline is four jobs, `check → publish
 
 ### Manual model
 
-Publishing is the **owner's** step, always — the one irreversible outward action.
+Publishing is the **owner's** step, always — the one irreversible outward action. npm credentials, 2FA codes and publish rights can't be handed to an agent either, so an agent doesn't try the command: it prepares the branch, the version and the PR, and stops.
 
 - [ ] Merge and tag from `main`, so the tag lands on the merge commit rather than the branch tip:
   ```bash
   git switch main && git pull
   git merge --no-ff release/<version>
+  node -p "require('./package.json').version"   # must print <version>
   git tag v<version> && git push origin main --tags
   ```
-- [ ] Owner publishes: `npm publish --access public`
+  Nothing mints this tag from `package.json` for you, so check the pair by eye: tag `v0.6.0` means `"version": "0.6.0"`.
+- [ ] Owner publishes: `npm publish --access public` for a scoped package (every BFW package today), plain `npm publish` for an unscoped one
 - [ ] The publish command must be **idempotent** (skip versions already on the registry, so a partial failure is fixed by re-running the identical command — no hand-assembled "publish these six but not that one" list), **non-chaining** (no `&&` across packages — one failure must not strand the rest half-published), and **self-preflighting** (stale-artifact and auth checks before the first upload). The v0.46.0 publish failed for six of seven packages while the last one succeeded; idempotent re-run was the entire recovery path.
 - [ ] **Nothing may touch the working directory between the release build and publish confirmation.** A stray build on another branch silently clobbers the build output.
 - [ ] Verify on the registry: `npm view <package> version`
