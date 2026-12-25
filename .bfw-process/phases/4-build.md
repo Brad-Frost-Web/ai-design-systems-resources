@@ -4,7 +4,7 @@
 
 ## Inputs
 
-- `SPEC.md` (approved)
+- `FEATURE-SPEC.md` (approved), or the issue for work below the §4.3 threshold
 - Phase 3 task list, component inventory, test strategy
 - Access to the default stack
 
@@ -15,7 +15,7 @@
 3. **Validate Eddie files with `eddie_validate_file` before every commit** that touches `.ts`, `.scss`, `.vue`, or `.njk` files consuming Eddie. Fix violations or call `eddie_suggest_fix` for guided remediation. Do not commit files that fail validation.
 4. **Write tests alongside each task.** Not after. Unit tests are part of the task definition, not a bonus.
 5. **Commit frequently.** Small, scoped commits. Clear messages describing what and why. The commit log should read like a narrative of how the project came together.
-6. **Surface amendments.** If implementation reveals the spec underspecified something, stop and amend `SPEC.md` (or file a GitHub issue). Do not silently decide around spec gaps.
+6. **Surface amendments.** If implementation reveals the spec underspecified something, stop and record it in `FEATURE-SPEC.md`'s `amendments` (or file a GitHub issue). Do not silently decide around spec gaps.
 7. **Escalate to recipes when UI doesn't fit Eddie.** See `AGENTS.md` §2.1. Never write one-off UI code. When `eddie-brain` reveals a gap (missing component, missing recipe, missing token), file a dual-filed issue pair per §9.4.1 and proceed with the best available workaround — documented, not buried.
 8. **Execute third-party library proof-of-concepts early.** If Phase 3 identified third-party libraries that need a spike (see `AGENTS.md` §2.1a), build the proof-of-concept before wiring the library into the full feature build. Confirm Eddie token theming works, a11y output is acceptable, and SSR doesn't break. If the spike fails the criteria, go back to the candidate list — don't force-fit a library that doesn't integrate cleanly.
 9. **Fake decisions, not command lines.** Any module that shells out to an external binary (`git`, `gh`, `npm`, a CLI, a daemon) gets at least one test that runs the real thing against a throwaway fixture, in the default suite. Fakes stay for decisions and error branches — they just can't prove the argument vector is one the binary accepts. See AGENTS.md §2.13.

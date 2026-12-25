@@ -61,7 +61,7 @@ In Quick mode, Phase 2 is **skipped**. No `FEATURE-SPEC.md` required. If later s
 
 ## Design-branch note
 
-On a `design/*` branch, Phase 2 is also **skipped** — but for a different reason. Design branches are *exploratory by design*; a spec would freeze the exploration before it's ready. The spec is generated *at promotion time* by `bfw-process design promote`, which also files the cohort of follow-up issues that the exploration surfaced. See AGENTS.md §5.3. Until promotion, do not write `FEATURE-SPEC.md` on a design branch.
+On a `design/*` branch, Phase 2 is also **skipped** — but for a different reason. Design branches are *exploratory by design*; a spec would freeze the exploration before it's ready. At promotion, `bfw-process design promote` drafts or amends the *project* spec, `SPEC.md`, and files the follow-up issues the exploration surfaced. The `FEATURE-SPEC.md` this phase is about comes after that, on the `feature/*` branch cut for the work, and this gate applies there. See AGENTS.md §5.3. Do not write `FEATURE-SPEC.md` on a design branch. A Storybook mockup never carries one: the spec lives in the product's repo (§2.19).
 
 ## Output
 

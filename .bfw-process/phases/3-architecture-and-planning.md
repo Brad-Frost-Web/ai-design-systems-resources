@@ -1,10 +1,11 @@
 # Phase 3 — Architecture & Planning
 
-> **Goal:** With the spec approved, map the build before executing it. Decompose, sequence, and identify dependencies.
+> **Goal:** With the feature spec approved, map the build before executing it. Decompose, sequence, and identify dependencies.
 
 ## Inputs
 
-- `SPEC.md` with `status: approved`
+- `FEATURE-SPEC.md` with `status: approved`, or, for work below the §4.3 threshold, the issue that specifies it
+- The project's `SPEC.md`, as context. Its `status: approved` authorises no work (AGENTS.md §4.2)
 - Eddie Design System docs (https://ds.bradfrost.com)
 - Any relevant prior BFW repos for patterns
 

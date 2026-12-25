@@ -19,7 +19,7 @@
  * write with a one-line note on stderr; the wiring stays in place (#87).
  *
  * Locating eddie-brain: EDDIE_ROOT env, else `.bfw-process/config.json` →
- * `eddieRoot`. If it can't be found the hook fails OPEN (never traps the agent
+ * `eddieRoot` (relative to the project root). If it can't be found the hook fails OPEN (never traps the agent
  * over missing tooling). Portability of the CLI path is tracked in bfw-process.
  */
 import { execFileSync } from "node:child_process";
@@ -67,7 +67,24 @@ if (cfg.eddieIntegration === false) {
 }
 
 // Resolve the Eddie root (holds the .eddie-brain knowledge graph + the CLI).
-const eddieRoot = process.env.EDDIE_ROOT || cfg.eddieRoot || "";
+// A relative config value is relative to the project root (#299), or, in a
+// linked git worktree where that path isn't there, to the main checkout. Same
+// rules as src/lib/eddie-root.mjs, which a copied hook can't import.
+function configuredRoot() {
+  if (!cfg.eddieRoot) return "";
+  const here = resolve(cwd, cfg.eddieRoot);
+  if (existsSync(here)) return here;
+  try {
+    const m = readFileSync(resolve(cwd, ".git"), "utf8").match(
+      /^gitdir:\s*(.+)[\\/]\.git[\\/]worktrees[\\/][^\\/]+\s*$/
+    );
+    if (m) return resolve(cwd, m[1], cfg.eddieRoot);
+  } catch {
+    // `.git` is a directory (a normal checkout) or absent: nothing to fall back to.
+  }
+  return here;
+}
+const eddieRoot = process.env.EDDIE_ROOT || configuredRoot();
 
 const brainCli = eddieRoot ? resolve(eddieRoot, "packages/eddie-brain/dist/cli/brain.js") : "";
 if (!brainCli || !existsSync(brainCli)) {

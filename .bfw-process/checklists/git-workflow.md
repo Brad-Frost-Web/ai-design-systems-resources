@@ -66,7 +66,7 @@ Apps and websites are trunk repos (§9.5.3): there is no `develop` and no second
 - [ ] Merge the PR into `main` (see *When ready for review* above)
 - [ ] Netlify (or equivalent) builds from `main` and deploys
 - [ ] Confirm the live URL behaves as expected
-- [ ] Update `SPEC.md` status: `approved` → `shipped`
+- [ ] `FEATURE-SPEC.md` is gone from `main` (deleted in the merge commit or right after it, §4.2). `SPEC.md` stays as it is
 
 ## Emergency hotfix
 
@@ -74,8 +74,8 @@ Only for production-critical bugs that can't wait for the normal flow.
 
 - [ ] Cut from `main`: `git switch -c hotfix/<N>-slug main`
 - [ ] Do the minimum fix. Small, surgical, well-tested.
-- [ ] Open a PR to `main` — **even in an emergency, even for a one-line fix.** A direct merge skips the checks that run on the PR (on the automated model, `npm ci` and the publish preflight), and a hotfix is exactly when you're least able to afford a second mistake.
-- [ ] Merge the PR. On the automated model, if the fix bumps the version, merging publishes it, and [`release-cutting.md`](release-cutting.md) Phase 5 covers what to verify and what to do when the publish fails. (Where `release-preflight.yml` is installed, its `hotfix/*` arm runs `npm ci` on this PR too.) If the fix doesn't bump the version, the publish workflow no-ops, which is correct.
+- [ ] Open a PR to `main` — **even in an emergency, even for a one-line fix.** A direct merge skips the checks that run on the PR (`npm ci` and the ship gate, in `bfw-verify.yml`), and a hotfix is exactly when you're least able to afford a second mistake.
+- [ ] Merge the PR. On the automated model, if the fix bumps the version, merging publishes it, and [`release-cutting.md`](release-cutting.md) Phase 5 covers what to verify and what to do when the publish fails. If the fix doesn't bump the version, the publish workflow no-ops, which is correct.
 - [ ] Tag only on the manual model (`git tag v<version>`); on the automated model the workflow owns the tag
 - [ ] **Gitflow repos: back-merge `main` → `develop`** so the fix doesn't regress on the next release (§9.5.3). Trunk repos have no `develop`; nothing to back-merge.
 - [ ] Delete the hotfix branch

@@ -5,17 +5,17 @@
 ## Inputs
 
 - Working code from Phase 4
-- `SPEC.md` (approved) — used to verify each user flow
+- `FEATURE-SPEC.md` (approved), or the issue for work below the §4.3 threshold — used to verify each user flow
 - The `verify-phase ship` script
 
 ## Activities
 
 1. **Run unit tests, then read the output for what ran.** All green — and "green" means you can name which suites or projects reported and how many tests, not just that the command exited 0 (AGENTS.md §2.13a). A configured suite that didn't run is a finding to surface and file, not a detail to omit. If you ran the suite locally to predict CI, run what CI runs (read the workflow, not the job name) or say which part you couldn't cover.
-2. **Run `eddie_validate_file` on every changed Eddie-touching file** in the PR. Zero violations is the target. Any remaining violation either gets fixed or is documented as an accepted deviation in `SPEC.md` with an issue link explaining why. `eddie-brain` is part of the ship gate, not just Phase 4.
+2. **Run `eddie_validate_file` on every changed Eddie-touching file** in the PR. Zero violations is the target. Any remaining violation either gets fixed or is documented as an accepted deviation in `FEATURE-SPEC.md` (or the PR body, when there is no feature spec) with an issue link explaining why. `eddie-brain` is part of the ship gate, not just Phase 4.
 3. **Run the automated a11y audit.** axe, Lighthouse accessibility, or equivalent. Zero violations is the target; every flagged issue gets resolved or explicitly waived with rationale.
 3. **Cross-browser spot-check.** Chrome and Firefox at minimum. Safari if time allows. Report any discrepancies.
 4. **Mobile / responsive check.** Verify the build works across representative breakpoints. BFW is a web-standards environment, not desktop-only.
-5. **Verify each user flow from `SPEC.md` manually.** Walk through each flow described in the spec and confirm it works as described.
+5. **Verify each user flow from `FEATURE-SPEC.md` manually.** Walk through each flow described in the spec and confirm it works as described.
 6. **Performance spot-check.** Lighthouse score. No obvious regressions from prior ship. If this is a first ship, establish the baseline.
 7. **Edge cases.** Empty states, error states, loading states, no-JS fallback. All handled.
 8. **Design-quality review.** Compliance and quality are different axes — a page can pass every automated check and still look flat or off-brand. Screenshot the key views (the same flows verified in step 5) and run a design review against explicit criteria: does the visual hierarchy guide the eye, does the theme's energy match the content's tone (per the Phase 1/Phase 3 theme-fit decision), is the spacing rhythm intentional, does it look like a designed page rather than a stack of defaults? The reviewer can be a human or an AI vision pass, but the result is recorded like every other gate check: pass, or findings filed and resolved/waived with rationale.

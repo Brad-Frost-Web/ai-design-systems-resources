@@ -47,7 +47,9 @@ jobs:
     # (#196; first live occurrence eddie-design-system#1677 burned 2h before a
     # human cancelled it — and eddie's July 2026 precedent was seven 6-hour
     # hangs). 45 min is headroom for the largest current consumer's full
-    # serial gate while capping a runaway at minutes, not hours.
+    # serial gate while capping a runaway at minutes, not hours. A gate that
+    # legitimately runs longer sets `shipGate.ciTimeoutMinutes` in
+    # .bfw-process/config.json, and sync writes it here (#300).
     timeout-minutes: 45
     steps:
       # Full history, so the gate's #203 changelog-completeness check can
@@ -60,16 +62,24 @@ jobs:
       # depth is not a safe narrowing: whether it reaches the merge base
       # depends on how far the branch has diverged, so it restores the same
       # silent `n/a` on exactly the long-running branches that need the check.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
 
-      - run: npm ci
+      # Node 24 can bring a newer npm than the one that wrote the lockfile, and
+      # npm 12 rejects some lockfiles npm 11 wrote ("Missing: … from lock
+      # file"). The error alone reads like a bad commit, so name the fix (#288).
+      - name: npm ci
+        run: |
+          npm ci || {
+            echo "::error::npm ci failed under npm $(npm --version). If the log says 'Missing: … from lock file', the lockfile was written by an older npm. Rewrite it with this one: npx npm@$(npm --version) install. Not --package-lock-only, which can drop packages other platforms need (#148)"
+            exit 1
+          }
 
       # Repo-owned environment setup — browsers, system packages, whatever the
       # gate's checks need to run that `npm ci` alone doesn't provide (#191).
