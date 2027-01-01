@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-31T21:00:06.971Z",
+  "checkedAt": "2027-01-01T13:00:06.970Z",
   "from": "2026-08-30",
-  "through": "2026-12-31",
-  "coverageThrough": "2026-12-31T21:00:05.818Z",
+  "through": "2027-01-01",
+  "coverageThrough": "2027-01-01T13:00:05.822Z",
   "counts": {
     "historyPages": 5,
     "parents": 874,
