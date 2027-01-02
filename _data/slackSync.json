@@ -1,17 +1,17 @@
 {
-  "checkedAt": "2026-12-30T21:00:07.234Z",
+  "checkedAt": "2027-01-02T13:00:07.324Z",
   "from": "2026-08-30",
-  "through": "2026-12-30",
-  "coverageThrough": "2026-12-30T21:00:05.817Z",
+  "through": "2027-01-02",
+  "coverageThrough": "2027-01-02T13:00:05.856Z",
   "counts": {
     "historyPages": 5,
-    "parents": 873,
+    "parents": 874,
     "replyPages": 0,
     "threads": 0,
     "messages": 0,
     "links": 0
   },
-  "pendingReview": 18,
+  "pendingReview": 16,
   "engine": "owned-slack-api",
   "note": "Complete source capture; publication excludes existing lessons and links requiring review."
 }
